@@ -1,0 +1,106 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+  <title>LOST WORLD — Realistic Graphics Vertical Slice</title>
+  <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='32' fill='%230e1612'/%3E%3Ctext x='50%25' y='56%25' font-size='36' text-anchor='middle' dominant-baseline='middle'%3E%F0%9F%A6%96%3C/text%3E%3C/svg%3E">
+  <style>
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    html, body {
+      width: 100%; height: 100%; overflow: hidden;
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+      background: #0e1612; color: #f4efe3;
+      user-select: none;
+    }
+    #sceneCanvas { position: fixed; inset: 0; width: 100vw; height: 100vh; display: block; }
+
+    #loadingOverlay {
+      position: fixed; inset: 0; z-index: 100;
+      background: radial-gradient(circle at 50% 40%, #1c2b21 0%, #0a100c 100%);
+      display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 14px;
+      transition: opacity 0.45s ease;
+    }
+    #loadingOverlay.is-hidden { opacity: 0; pointer-events: none; }
+    .load-title { font-size: 1.5rem; font-weight: 700; letter-spacing: 0.16em; color: #e6c27a; }
+    .load-track { width: 260px; height: 4px; border-radius: 99px; background: rgba(255,255,255,0.14); overflow: hidden; }
+    #loadBar { height: 100%; width: 5%; background: linear-gradient(90deg, #6ab56f, #e6c27a); transition: width 0.25s ease; }
+    #loadText { font-size: 0.78rem; color: rgba(244,239,227,0.72); }
+
+    .hud-top {
+      position: fixed; top: 14px; left: 16px; right: 16px; z-index: 20;
+      display: flex; align-items: center; justify-content: space-between; gap: 12px;
+      pointer-events: none;
+    }
+    .badge {
+      pointer-events: auto;
+      padding: 8px 14px; border-radius: 999px;
+      background: rgba(12, 20, 14, 0.56);
+      border: 1px solid rgba(255, 245, 220, 0.2);
+      backdrop-filter: blur(12px);
+      font-size: 0.78rem; font-weight: 600; color: #f4efe3; text-decoration: none;
+    }
+    .badge strong { color: #e6c27a; }
+
+    #alertPill {
+      position: fixed; top: 62px; left: 50%; transform: translateX(-50%); z-index: 25;
+      padding: 9px 18px; border-radius: 999px;
+      background: rgba(145, 42, 28, 0.85); border: 1px solid rgba(255, 175, 120, 0.5);
+      font-size: 0.82rem; font-weight: 600; opacity: 0; pointer-events: none;
+      transition: opacity 0.25s ease;
+    }
+    #alertPill.is-on { opacity: 1; }
+
+    .cam-bar {
+      position: fixed; bottom: 18px; left: 50%; transform: translateX(-50%); z-index: 20;
+      display: flex; gap: 6px; padding: 6px; border-radius: 999px;
+      background: rgba(12, 20, 14, 0.62);
+      border: 1px solid rgba(255, 245, 220, 0.2);
+      backdrop-filter: blur(14px);
+    }
+    .cam-btn {
+      border: none; background: transparent; color: rgba(244,239,227,0.78);
+      padding: 8px 14px; border-radius: 999px; font-size: 0.78rem; font-weight: 600;
+      cursor: pointer; transition: background 0.2s ease, color 0.2s ease;
+    }
+    .cam-btn.is-active { background: #e6c27a; color: #161208; }
+    .cam-btn:hover:not(.is-active) { background: rgba(255,255,255,0.1); color: #fff; }
+
+    .hint {
+      position: fixed; bottom: 64px; left: 50%; transform: translateX(-50%); z-index: 15;
+      font-size: 0.72rem; color: rgba(244,239,227,0.72);
+      text-shadow: 0 2px 8px rgba(0,0,0,0.75); white-space: nowrap;
+      pointer-events: none;
+    }
+  </style>
+</head>
+<body>
+  <div id="loadingOverlay">
+    <div class="load-title">LOST WORLD</div>
+    <div class="load-track"><div id="loadBar"></div></div>
+    <div id="loadText">Initializing realistic PBR renderer…</div>
+  </div>
+
+  <canvas id="sceneCanvas"></canvas>
+
+  <div class="hud-top">
+    <a href="index.html" class="badge">← Previous Version</a>
+    <div class="badge"><strong>VERTICAL SLICE</strong> • Realistic PBR Forest, Explorer &amp; T-Rex</div>
+  </div>
+
+  <div id="alertPill"></div>
+
+  <div class="hint">WASD move • Drag to look • Shift run • Space jump • C crouch</div>
+
+  <div class="cam-bar" role="group" aria-label="Camera Viewpoints">
+    <button type="button" class="cam-btn is-active" data-cam="play">Explorer (Play)</button>
+    <button type="button" class="cam-btn" data-cam="lake">Lake Vista</button>
+    <button type="button" class="cam-btn" data-cam="trex">T-Rex Close-up</button>
+    <button type="button" class="cam-btn" data-cam="canopy">Forest Canopy</button>
+  </div>
+
+  <script src="../cosmic-racer/vendor/three.min.js"></script>
+  <script src="vendor/GLTFLoader.js"></script>
+  <script src="js/verticalSlice.js"></script>
+</body>
+</html>
