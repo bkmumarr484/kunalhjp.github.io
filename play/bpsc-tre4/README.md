@@ -1,4 +1,4 @@
-# BPSC TRE-4 AI Exam Master
+# AI Exam Master
 
 Static single-file web app (`index.html`, embedded CSS+JS, no external dependencies).
 Designed to live at `play/bpsc-tre4/` on the GitHub Pages site (kunalhjp.in),

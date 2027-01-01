@@ -3,7 +3,7 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>BPSC TRE-4 AI Exam Master</title>
+<title>AI Exam Master</title>
 <meta name="description" content="BPSC TRE-4 Maths & Science (Classes 6-8) preparation: syllabus, mock tests, PYQ-pattern practice, weakness detector, smart revision, analytics, AI teacher.">
 <style>
 :root{--bg:#070b1d;--bg2:#0b1230;--card:#121a3d;--card2:#18224f;--text:#eef2ff;--muted:#a8b3d9;--cyan:#22d3ee;--purple:#8b5cf6;--pink:#ec4899;--green:#34d399;--red:#f87171;--amber:#fbbf24;--border:rgba(148,163,255,.22);--input:#0d1533}
@@ -71,7 +71,7 @@ details{margin:8px 0} summary{cursor:pointer;font-weight:700;padding:8px 0}
 
 <div id="auth">
   <div class="card">
-    <div class="logo" style="font-size:1.6rem">🎓 BPSC TRE-4<br>AI EXAM MASTER</div>
+    <div class="logo" style="font-size:1.6rem">🎓 AI EXAM MASTER</div>
     <p class="muted">Maths &amp; Science · Classes 6–8 · General Studies</p>
     <div class="notice small">Ye static site hai (GitHub Pages) — profile aur data <b>isi device ke browser</b> me save hota hai, koi server account nahi. Dusre device ke liye Settings se backup export/import karo.</div>
     <label>Naam (profile name)</label><input id="authName" placeholder="jaise: kunal" autocomplete="username">
@@ -88,7 +88,7 @@ details{margin:8px 0} summary{cursor:pointer;font-weight:700;padding:8px 0}
 
 <div id="app"><div class="layout">
 <aside id="sidebar">
-  <div class="logo">🎓 BPSC TRE-4<br>AI EXAM MASTER</div>
+  <div class="logo">🎓 AI EXAM MASTER</div>
   <p class="small muted" id="whoami"></p>
   <nav id="nav"></nav>
   <hr style="border-color:var(--border)">
@@ -276,7 +276,54 @@ function genTemplates(){
   [["sin 30°","1/2"],["cos 60°","1/2"],["tan 45°","1"],["sin 90°","1"],["cos 0°","1"]].forEach(([f,v],i)=>{const wrongs=[["1","√3/2","0"],["1","√3/2","0"],["0","1/2","√3"],["0","1/2","√3/2"],["0","1/2","-1"]][i];P("Trigonometry",1,f+" ka maan hai:",opts(v,wrongs),"Standard angle table yaad rakho: "+f+" = "+v+".");});
   return out;
 }
-const BANK=RAW.map((r,i)=>({id:"q"+i,subject:r[0],chapter:r[1],difficulty:r[2],q:r[3],options:r[4],ans:r[5],expl:r[6],type:r[7]||"mcq",source:"AI-pattern / practice"})).concat(genTemplates().map((q,i)=>Object.assign({id:"t"+i},q)));
+/*FACTS_DATA*/
+/* Fact-bank generators: har chapter ke 10 term/definition facts se 4 form ke question.
+   Distractors usi chapter se aate hain, isliye options plausible hote hain aur ek hi sahi hota hai. */
+function factOpts(correct,wrongs,seed){
+ const arr=[correct].concat(wrongs.slice(0,3));
+ const rot=((seed%4)+4)%4;const order=[0,1,2,3].map(i=>(i+rot)%4);
+ /* rot rotation + swap middle for variety, deterministic */
+ if(seed%2)order.reverse();
+ return{options:order.map(i=>arr[i]),ans:order.indexOf(0)};}
+function genFactQuestions(){
+ const out=[];
+ for(const sub of Object.keys(FACTS))for(const ch of Object.keys(FACTS[sub])){
+  const F=FACTS[sub][ch],n=F.length;
+  const at=k=>F[((k%n)+n)%n];
+  for(let i=0;i<n;i++){
+   const[term,def]=F[i];
+   const wDef=[at(i+1)[1],at(i+3)[1],at(i+6)[1]];
+   const wTerm=[at(i+1)[0],at(i+3)[0],at(i+6)[0]];
+   let o=factOpts(def,wDef,i);
+   out.push({subject:sub,chapter:ch,difficulty:1+(i%3),q:"‘"+term+"’ ke baare me sahi kathan kaun sa hai?",
+    options:o.options,ans:o.ans,expl:term+": "+def+".",type:"mcq",source:"AI-pattern / practice"});
+   o=factOpts(term,wTerm,i+1);
+   out.push({subject:sub,chapter:ch,difficulty:1+((i+1)%3),q:"“"+def+"” — ye kis se sambandhit hai?",
+    options:o.options,ans:o.ans,expl:"Ye "+term+" hai: "+def+".",type:"mcq",source:"AI-pattern / practice"});
+   const wrongPair=term+" — "+at(i+5)[1];
+   const rightPairs=[1,2,3].map(k=>at(i+k)[0]+" — "+at(i+k)[1]);
+   o=factOpts(wrongPair,rightPairs,i+2);
+   out.push({subject:sub,chapter:ch,difficulty:2+(i%2),q:"Kaunsi jodi sahi NAHI hai? (khaas taur par ‘"+term+"’ wali jodi check karo)",
+    options:o.options,ans:o.ans,expl:"Galat jodi hai ‘"+wrongPair+"’. Sahi hai: "+term+" — "+def+". Baaki teen jodiyan sahi hain.",
+    type:"mcq",source:"AI-pattern / practice"});
+   const sTrue=term+" — "+def;
+   const sFalse=at(i+1)[0]+" — "+at(i+4)[1];
+   const firstTrue=i%2===0;
+   const s1=firstTrue?sTrue:sFalse,s2=firstTrue?sFalse:sTrue;
+   const stmtOpts=["Dono kathan sahi hain","Sirf kathan 1 sahi hai","Sirf kathan 2 sahi hai","Dono kathan galat hain"];
+   out.push({subject:sub,chapter:ch,difficulty:2+((i+1)%2),
+    q:"Kathan 1: "+s1+". Kathan 2: "+s2+". Sahi vikalp chuno.",
+    options:stmtOpts,ans:firstTrue?1:2,
+    expl:"Sahi jodi: "+term+" — "+def+". Dusri jodi me "+at(i+1)[0]+" ke saath galat varnan joda gaya hai (sahi: "+at(i+1)[1]+").",
+    type:"statement",source:"AI-pattern / practice"});
+  }
+ }
+ return out;
+}
+const BANK=RAW.map((r,i)=>({id:"q"+i,subject:r[0],chapter:r[1],difficulty:r[2],q:r[3],options:r[4],ans:r[5],expl:r[6],type:r[7]||"mcq",source:"AI-pattern / practice"}))
+ .concat(genTemplates().map((q,i)=>Object.assign({id:"t"+i},q)))
+ .concat(genMathsExtra().map((q,i)=>Object.assign({id:"m"+i},q)))
+ .concat(genFactQuestions().map((q,i)=>Object.assign({id:"f"+i},q)));
 
 const FORMULAS=[
 ["Trigonometry","sin²θ + cos²θ = 1 · 1 + tan²θ = sec²θ · 1 + cot²θ = cosec²θ"],
@@ -387,13 +434,14 @@ dashboard(){const s=stats(),sp=syllabusProgress(),agg=chapterAgg().filter(x=>x.n
    <div class="row"><button class="btn" onclick="show('mock')">Mock Test</button><button class="btn ghost" onclick="show('syllabus')">Syllabus</button><button class="btn ghost" onclick="show('revision')">Revision (${dueRevisions().length})</button></div></div>
  </div>`;},
 
-syllabus(){const s=syllabus(),agg={};chapterAgg().forEach(x=>agg[x.subject+"|"+x.chapter]=x);
+syllabus(){const s=syllabus(),agg={},qcount={};chapterAgg().forEach(x=>agg[x.subject+"|"+x.chapter]=x);
+ allQuestions().forEach(q=>{const k=q.subject+"|"+q.chapter;qcount[k]=(qcount[k]||0)+1;});
  const statuses=["Not Started","In Progress","Completed","Revision Pending"];
  let h=`<h1>📚 My Syllabus</h1><div class="notice small">Ye initial topic structure hai — har topic official TRE-4 syllabus me hai, ye daava nahi. Official notification se verify karke neeche topics add/remove kar sakte ho.</div>`;
  for(const sub of SUBJECTS){h+=`<div class="card" style="margin-top:16px"><h2>${sub}</h2>`;
   for(const ch of s[sub]){const k=sub+"|"+ch,st=D.chapter[k]||{},a=agg[k];
-   h+=`<div class="chapter"><div style="flex:1;min-width:220px"><b>${st.bookmarked?"🔖 ":""}${esc(ch)}</b>
-    <div class="muted small">${a?`Accuracy ${a.acc}% (${a.c}/${a.n})`:"Abhi test nahi"}</div>
+   h+=`<div class="chapter"><div style="flex:1;min-width:220px"><b>${st.bookmarked?"🔖 ":""}${esc(ch)}</b> <span class="tag">${qcount[k]||0} Q</span>
+    <div class="muted small">${a?`Accuracy ${a.acc}% (${a.c}/${a.n})`:"Abhi test nahi"} · Chapter test = 20 question</div>
     <input placeholder="Notes likho..." value="${esc(st.notes||"")}" data-note="${esc(k)}" style="margin-top:6px"></div>
     <div class="row"><button class="btn ghost small" data-act="status" data-k="${esc(k)}">${esc(st.status||"Not Started")} ↻</button>
     <button class="btn ghost small" data-act="bookmarkChapter" data-k="${esc(k)}">🔖</button>
@@ -604,12 +652,21 @@ function bookmarkHtml(){if(!D.bookmarks.length)return`<p class="muted">Koi bookm
 
 /* ============ TEST ENGINE ============ */
 let T=null;
-function pickQuestions(filter,count){let pool=allQuestions().filter(filter);pool=shuffle(pool);
- if(pool.length<count)alert("Sirf "+pool.length+" question mile is filter me — utne hi ka test ban raha hai.");
+let pickNote="";
+function pickQuestions(filter,count,subjectHint){
+ const all=allQuestions();let pool=shuffle(all.filter(filter));pickNote="";
+ if(pool.length<count){ /* safety net: pehle same subject, phir koi bhi — test kabhi 1-question ka nahi banega jab bank me aur hain */
+  const have=new Set(pool.map(q=>q.id));
+  const sameSub=subjectHint?shuffle(all.filter(q=>q.subject===subjectHint&&!have.has(q.id))):[];
+  const rest=shuffle(all.filter(q=>!have.has(q.id)&&!sameSub.includes(q)));
+  const filled=pool.length;
+  pool=pool.concat(sameSub,rest);
+  if(pool.length>filled)pickNote="Is chapter/filter me "+filled+" question the, baaki "+(Math.min(count,pool.length)-filled)+" same subject/bank se bhare gaye hain taaki test poora bane.";
+ }
  return pool.slice(0,count);}
 function startTest(questions,mode,minutes,title){
  if(!questions.length){alert("Koi question nahi mila.");return;}
- T={qs:questions,answers:{},marked:{},idx:0,mode,minutes,title,start:Date.now(),deadline:Date.now()+minutes*60000,done:false};
+ T={qs:questions,answers:{},marked:{},idx:0,mode,minutes,title,note:pickNote,start:Date.now(),deadline:Date.now()+minutes*60000,done:false};pickNote="";
  buildNav();renderTest();
  clearInterval(T.int);T.int=setInterval(()=>{const el=document.getElementById("testTimer");if(!el||!T||T.done)return;
   const left=Math.max(0,Math.floor((T.deadline-Date.now())/1000));
@@ -619,13 +676,16 @@ function startCustomTest(){const sub=document.getElementById("tSub").value,ch=do
  count=Math.min(150,Math.max(5,+document.getElementById("tCount").value||20)),
  diff=+document.getElementById("tDiff").value,mode=document.getElementById("tMode").value,
  mins=Math.max(1,+document.getElementById("tTime").value||30);
- const qs=pickQuestions(q=>(!sub||q.subject===sub)&&(!ch||sub+"|"+q.chapter===ch||q.subject+"|"+q.chapter===ch)&&(!diff||q.difficulty===diff),count);
+ const qs=pickQuestions(q=>(!sub||q.subject===sub)&&(!ch||q.subject+"|"+q.chapter===ch)&&(!diff||q.difficulty===diff),count,ch?ch.split("|")[0]:sub);
  startTest(qs,mode,mins,(sub||"Mixed")+(ch?" · "+ch.split("|")[1]:"")+" Test");}
-function startMixedTest(){let qs=[];for(const sub of SUBJECTS){const n=Math.max(0,+document.getElementById("mix_"+sub).value||0);
+function startMixedTest(){let qs=[],want=0;for(const sub of SUBJECTS){const n=Math.max(0,+document.getElementById("mix_"+sub).value||0);want+=n;
   qs=qs.concat(shuffle(allQuestions().filter(q=>q.subject===sub)).slice(0,n));}
- startTest(shuffle(qs),document.getElementById("mixMode").value,Math.max(1,+document.getElementById("mixTime").value||150),"Full Mock");}
+ if(qs.length<want){const have=new Set(qs.map(q=>q.id));
+  qs=qs.concat(shuffle(allQuestions().filter(q=>!have.has(q.id))).slice(0,want-qs.length));
+  pickNote="Kuch subject me question kam the, isliye mock bank ke dusre questions se poora kiya gaya. Kul "+qs.length+" question.";}
+ startTest(shuffle(qs),document.getElementById("mixMode").value,Math.max(1,+document.getElementById("mixTime").value||150),"Full Mock ("+qs.length+" Q)");}
 function startChapterTest(sub,ch){D.lastChapter=sub+"|"+ch;save();
- startTest(pickQuestions(q=>q.subject===sub&&q.chapter===ch,20),"practice",30,sub+" · "+ch);}
+ startTest(pickQuestions(q=>q.subject===sub&&q.chapter===ch,20,sub),"practice",30,sub+" · "+ch+" (20 Q)");}
 function startWeakTest(){const weak=chapterAgg().filter(x=>x.n>=3&&x.acc<70);
  if(!weak.length){alert("Abhi weak topic ka data nahi hai (min 3 attempt/topic chahiye). Pehle kuch tests do.");return;}
  const keys=new Set(weak.map(x=>x.subject+"|"+x.chapter));
@@ -637,6 +697,7 @@ function renderTest(){const q=T.qs[T.idx],sel=T.answers[T.idx];
  document.getElementById("views").innerHTML=`<div class="spread"><h1>📝 ${esc(T.title)}</h1>
  <span class="tag" id="testTimer">⏱ ${T.minutes}:00</span><span class="tag">${T.mode==="practice"?"Practice":"Exam"} Mode</span></div>
  <p class="muted small">Question ${T.idx+1} / ${T.qs.length} · ${esc(q.subject)} · ${esc(q.chapter)} · Level ${q.difficulty} · ${esc(q.source||"AI-pattern / practice")}</p>
+ ${T.note?`<div class="notice small">${esc(T.note)}</div>`:""}
  ${bar((T.idx+1)/T.qs.length*100)}
  <div class="card" style="margin-top:14px"><p style="font-size:1.08rem"><b>${esc(q.q)}</b></p>
  ${q.options.map((o,i)=>{let cls="opt";if(sel===i)cls+=" sel";
