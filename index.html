@@ -1,218 +1,361 @@
 <!DOCTYPE html>
 <html lang="en">
 <head>
-<meta charset="UTF-8">
-<title>Kunalhjp.in</title>
-<meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Kunal — Planetary Observatory | kunalhjp.in</title>
+  <meta name="description" content="Think Beyond the Surface. Explore the solar system in high resolution — interactive orbits, planetary portraits, cosmic telemetry, and the personal space of Kunal (kunalhjp.in).">
+  <meta name="theme-color" content="#020307">
 
-<link href="https://fonts.googleapis.com/css2?family=Orbitron:wght@600&family=Inter:wght@300;400&display=swap" rel="stylesheet">
+  <!-- Open Graph -->
+  <meta property="og:title" content="Kunal — Planetary Observatory | kunalhjp.in">
+  <meta property="og:description" content="An interactive journey across eight worlds with high-resolution planetary photography, live orbital mechanics, and thoughts beyond the surface.">
+  <meta property="og:type" content="website">
+  <meta property="og:url" content="https://kunalhjp.in">
 
-<style>
-*{margin:0;padding:0;box-sizing:border-box;}
-body{
-background:#050505;
-color:#fff;
-font-family:'Inter',sans-serif;
-overflow-x:hidden;
-cursor:none;
-}
+  <!-- Minimal Inline SVG Favicon -->
+  <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='32' fill='%23020307'/%3E%3Ccircle cx='32' cy='32' r='14' fill='%23f4f1ea'/%3E%3Cellipse cx='32' cy='32' rx='26' ry='9' fill='none' stroke='%23d9b382' stroke-width='2.5' transform='rotate(-22 32 32)'/%3E%3C/svg%3E">
 
-/* 3D Canvas */
-#bg{
-position:fixed;
-top:0;
-left:0;
-width:100%;
-height:100%;
-z-index:-1;
-}
+  <!-- Preload initial hero planet -->
+  <link rel="preload" as="image" href="assets/planets/earth.webp">
 
-/* Sections */
-section{
-min-height:100vh;
-display:flex;
-flex-direction:column;
-justify-content:center;
-align-items:center;
-text-align:center;
-padding:40px;
-opacity:0;
-transform:translateY(60px);
-transition:1s ease;
-}
+  <!-- Editorial Typography -->
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Instrument+Serif:ital@0;1&family=JetBrains+Mono:wght@400;500&family=Space+Grotesk:wght@400;500;600;700&display=swap" rel="stylesheet">
 
-section.show{
-opacity:1;
-transform:translateY(0);
-}
-
-h1{
-font-family:'Orbitron',sans-serif;
-font-size:80px;
-letter-spacing:6px;
-}
-
-h2{
-margin-top:20px;
-color:#00f5ff;
-}
-
-.btn{
-margin-top:40px;
-padding:14px 40px;
-border:1px solid #00f5ff;
-background:transparent;
-color:#00f5ff;
-transition:.3s;
-}
-
-.btn:hover{
-background:#00f5ff;
-color:#000;
-box-shadow:0 0 40px #00f5ff;
-}
-
-/* Cards */
-.card-container{
-display:grid;
-grid-template-columns:repeat(auto-fit,minmax(250px,1fr));
-gap:30px;
-margin-top:50px;
-width:100%;
-max-width:1000px;
-}
-
-.card{
-padding:50px;
-background:rgba(255,255,255,.05);
-border:1px solid rgba(255,255,255,.15);
-backdrop-filter:blur(20px);
-transition:.4s;
-}
-
-.card:hover{
-transform:translateY(-10px);
-border-color:#00f5ff;
-box-shadow:0 0 40px #00f5ff;
-}
-
-.quote{
-font-size:40px;
-font-family:'Orbitron',sans-serif;
-color:#8b5cf6;
-}
-
-/* Custom Cursor */
-.cursor{
-width:20px;
-height:20px;
-border:2px solid #00f5ff;
-border-radius:50%;
-position:fixed;
-pointer-events:none;
-transform:translate(-50%,-50%);
-transition:.07s;
-z-index:999;
-}
-</style>
+  <link rel="stylesheet" href="styles.css">
 </head>
 <body>
 
-<canvas id="bg"></canvas>
-<div class="cursor"></div>
+  <!-- Background Atmosphere & Starfield -->
+  <canvas id="starfield" aria-hidden="true"></canvas>
+  <div class="atmosphere-wash" aria-hidden="true"></div>
+  <div class="ambient-grain" aria-hidden="true"></div>
+  <div class="cursor-ring" id="cursorRing" aria-hidden="true"></div>
 
-<section>
-<h1>KUNAL</h1>
-<h2>Think Beyond the Surface.</h2>
-<button class="btn">Enter My Space</button>
-</section>
+  <!-- Navigation Header -->
+  <header class="site-header" id="siteHeader">
+    <div class="nav-inner">
+      <a href="#hero" class="brand" aria-label="Kunal home">
+        <span class="brand-mark" aria-hidden="true"></span>
+        <span>KUNAL</span>
+        <span class="brand-domain">kunalhjp.in</span>
+      </a>
 
-<section>
-<h2>// About</h2>
-<p>I question structure. I refine clarity. I explore ideas deeply.</p>
-</section>
+      <nav class="nav-links" aria-label="Primary navigation">
+        <a href="#orrery" class="nav-link">Orbits</a>
+        <a href="#atlas" class="nav-link">Atlas</a>
+        <a href="#calculator" class="nav-link">Gravity</a>
+        <a href="#about" class="nav-link">About</a>
+        <a href="#contact" class="nav-link">Contact</a>
+      </nav>
 
-<section>
-<h2>Inside My Mind { }</h2>
-<div class="card-container">
-<div class="card">Mathematics</div>
-<div class="card">Analytical Thinking</div>
-<div class="card">Deep Curiosity</div>
-<div class="card">Structured Simplicity</div>
-</div>
-</section>
+      <div class="nav-actions">
+        <button type="button" class="autopilot-btn is-active" id="autopilotBtn" aria-label="Toggle automatic planet tour">
+          <span class="autopilot-icon" id="autopilotIcon" aria-hidden="true">❚❚</span>
+          <span id="autopilotLabel">Tour: On</span>
+        </button>
 
-<section>
-<div class="quote">Clarity is Power.</div>
-</section>
+        <button type="button" class="mobile-menu-btn" id="mobileMenuBtn" aria-label="Open menu" aria-expanded="false" aria-controls="mobileDrawer">
+          <span></span>
+          <span></span>
+        </button>
+      </div>
+    </div>
+  </header>
 
-<section>
-<h2>Contact</h2>
-<p>Email: pagalhu@gmail.com</p>
-</section>
+  <!-- Mobile Navigation Drawer -->
+  <div class="mobile-drawer" id="mobileDrawer" aria-label="Mobile navigation">
+    <a href="#hero">Showcase</a>
+    <a href="#orrery">Orbits</a>
+    <a href="#atlas">Atlas</a>
+    <a href="#calculator">Gravity Lab</a>
+    <a href="#about">About</a>
+    <a href="#contact">Contact</a>
+  </div>
 
-<script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
-<script>
+  <main>
+    <!-- Hero: Interactive Planetary Stage -->
+    <section class="hero-stage" id="hero" aria-label="Featured planet showcase">
+      <div class="hero-grid">
+        <div class="hero-copy" id="heroCopy">
+          <div class="hero-kicker">
+            <span class="hero-kicker-line" aria-hidden="true"></span>
+            <span class="hero-index" id="heroIndex">03 / 08</span>
+            <span id="heroType">Oceanic World</span>
+          </div>
 
-/* Scroll Reveal */
-const sections=document.querySelectorAll("section");
-window.addEventListener("scroll",()=>{
-sections.forEach(sec=>{
-if(sec.getBoundingClientRect().top < window.innerHeight-100){
-sec.classList.add("show");
-}
-});
-});
+          <div class="hero-title-wrap">
+            <h1 class="hero-planet-name" id="heroPlanetName">Earth</h1>
+          </div>
 
-/* Cursor */
-const cursor=document.querySelector(".cursor");
-document.addEventListener("mousemove",e=>{
-cursor.style.left=e.clientX+"px";
-cursor.style.top=e.clientY+"px";
-});
+          <p class="hero-tagline" id="heroTagline">A pale sapphire point holding every story we know.</p>
+          <p class="hero-description" id="heroDescription">
+            Suspended inside the Sun’s habitable zone, Earth balances liquid oceans, shifting continents, a protective magnetosphere, and a thin nitrogen-oxygen sky — our vantage point for questioning the cosmos.
+          </p>
 
-/* THREE JS 3D Background */
-const scene = new THREE.Scene();
-const camera = new THREE.PerspectiveCamera(75, window.innerWidth/window.innerHeight, 0.1, 1000);
-const renderer = new THREE.WebGLRenderer({canvas: document.getElementById("bg"), alpha:true});
-renderer.setSize(window.innerWidth, window.innerHeight);
+          <div class="hero-telemetry" aria-label="Planet quick metrics">
+            <div class="telemetry-item">
+              <span class="telemetry-label">From Sun</span>
+              <span class="telemetry-value" id="heroDist">149.6M km</span>
+            </div>
+            <div class="telemetry-item">
+              <span class="telemetry-label">Year</span>
+              <span class="telemetry-value" id="heroYear">365.25 days</span>
+            </div>
+            <div class="telemetry-item">
+              <span class="telemetry-label">Temp</span>
+              <span class="telemetry-value" id="heroTemp">15°C avg</span>
+            </div>
+          </div>
 
-const geometry = new THREE.IcosahedronGeometry(2,1);
-const material = new THREE.MeshStandardMaterial({
-color:0x00f5ff,
-wireframe:true
-});
+          <div class="hero-actions">
+            <button type="button" class="btn-primary" id="explorePlanetBtn">
+              Inspect World <span aria-hidden="true">→</span>
+            </button>
+            <a href="#atlas" class="btn-ghost">All 8 Planets</a>
+          </div>
+        </div>
 
-const sphere = new THREE.Mesh(geometry, material);
-scene.add(sphere);
+        <div class="hero-visual">
+          <div class="planet-orbit-guide" aria-hidden="true"></div>
+          <div class="planet-parallax" id="planetParallax">
+            <div class="planet-float" id="planetFloat">
+              <div class="planet-halo" aria-hidden="true"></div>
+              <div class="uranus-ring" id="uranusRing" aria-hidden="true"></div>
+              <img class="planet-img" id="heroPlanetImg" src="assets/planets/earth.webp" alt="Earth photograph" width="900" height="900" decoding="async">
+            </div>
+          </div>
 
-const light = new THREE.PointLight(0x8b5cf6, 1);
-light.position.set(5,5,5);
-scene.add(light);
+          <div class="stage-arrows" aria-label="Switch planets">
+            <button type="button" class="arrow-btn" id="prevPlanetBtn" aria-label="Previous planet">←</button>
+            <button type="button" class="arrow-btn" id="nextPlanetBtn" aria-label="Next planet">→</button>
+          </div>
+        </div>
+      </div>
 
-camera.position.z = 6;
+      <!-- Bottom Interactive Planet Selector Dock -->
+      <div class="planet-dock-wrap">
+        <div class="planet-dock" id="planetDock" role="tablist" aria-label="Choose a planet"></div>
+      </div>
+    </section>
 
-function animate(){
-requestAnimationFrame(animate);
-sphere.rotation.x += 0.003;
-sphere.rotation.y += 0.004;
-renderer.render(scene, camera);
-}
-animate();
+    <!-- Live Interactive Solar System Orrery -->
+    <section class="section orrery-section" id="orrery">
+      <div class="container">
+        <div class="section-header reveal">
+          <div>
+            <div class="section-label">Live Simulation</div>
+            <h2 class="section-title">Eight worlds in <em>perpetual motion</em></h2>
+          </div>
+          <p class="section-sub">
+            Watch relative orbital speeds sweep around the Sun. Hover to read distance telemetry, or click any planet to open its observatory dossier.
+          </p>
+        </div>
 
-/* Mouse interaction */
-document.addEventListener("mousemove", (e)=>{
-sphere.rotation.y = e.clientX * 0.0005;
-sphere.rotation.x = e.clientY * 0.0005;
-});
+        <div class="orrery-shell reveal">
+          <div class="orrery-toolbar">
+            <div class="orrery-status">
+              <span>HELIOCENTRIC VIEW</span>
+              <span>•</span>
+              <span>SOLAR SYSTEM</span>
+            </div>
+            <div class="orrery-controls">
+              <label class="speed-control" for="orrerySpeed">
+                <span>SPEED</span>
+                <input type="range" id="orrerySpeed" min="1" max="50" value="12">
+                <span id="orrerySpeedLabel">12×</span>
+              </label>
+              <button type="button" class="btn-ghost" id="orreryPlayBtn" style="padding: 8px 16px; font-size: 0.78rem;">Pause Orbits</button>
+            </div>
+          </div>
 
-window.addEventListener("resize", ()=>{
-camera.aspect = window.innerWidth/window.innerHeight;
-camera.updateProjectionMatrix();
-renderer.setSize(window.innerWidth, window.innerHeight);
-});
+          <div class="orrery-canvas-wrap">
+            <canvas id="orreryCanvas" aria-label="Interactive animated solar system orbital map"></canvas>
+            <div class="orrery-tooltip" id="orreryTooltip" role="tooltip"></div>
+            <div class="orrery-hint">Click any orbiting world to inspect</div>
+          </div>
+        </div>
+      </div>
+    </section>
 
-</script>
+    <!-- Planetary Atlas Gallery -->
+    <section class="section" id="atlas">
+      <div class="container">
+        <div class="section-header reveal">
+          <div>
+            <div class="section-label">Planetary Atlas</div>
+            <h2 class="section-title">Every sphere, <em>curated in dark void</em></h2>
+          </div>
+          <p class="section-sub">
+            From iron-heavy Mercury to supersonic Neptune. Select any card for atmospheric breakdowns, mission notes, and comparative scale.
+          </p>
+        </div>
 
+        <div class="atlas-grid" id="atlasGrid"></div>
+      </div>
+    </section>
+
+    <!-- Interactive Gravity & Age Lab -->
+    <section class="section calc-section" id="calculator">
+      <div class="container">
+        <div class="section-header reveal">
+          <div>
+            <div class="section-label">Cosmic Perspective</div>
+            <h2 class="section-title">Your weight &amp; age <em>elsewhere</em></h2>
+          </div>
+          <p class="section-sub">
+            Drag the sliders to see how gravity reshapes your mass and how differently time counts on every orbit.
+          </p>
+        </div>
+
+        <div class="calc-panel reveal">
+          <div class="calc-inputs">
+            <div class="calc-field">
+              <div class="calc-field-top">
+                <label for="weightSlider">Earth Weight</label>
+                <span class="calc-readout" id="weightReadout">65 kg</span>
+              </div>
+              <input type="range" class="calc-slider" id="weightSlider" min="20" max="150" value="65">
+            </div>
+
+            <div class="calc-field">
+              <div class="calc-field-top">
+                <label for="ageSlider">Earth Age</label>
+                <span class="calc-readout" id="ageReadout">22 yrs</span>
+              </div>
+              <input type="range" class="calc-slider" id="ageSlider" min="5" max="90" value="22">
+            </div>
+          </div>
+
+          <div class="calc-grid" id="calcGrid"></div>
+        </div>
+      </div>
+    </section>
+
+    <!-- Personal Identity: About Kunal & Inside My Mind -->
+    <section class="section about-section" id="about">
+      <div class="container">
+        <div class="about-layout">
+          <div class="reveal">
+            <div class="section-label">Kunal — kunalhjp.in</div>
+            <h2 class="about-statement">
+              Think beyond the <em>surface.</em>
+            </h2>
+            <p class="about-body">
+              I question structure. I refine clarity. I explore ideas deeply — from clean mathematics to the quiet mechanics holding planets in orbit across billions of kilometers.
+            </p>
+          </div>
+
+          <div class="mind-list reveal">
+            <div class="section-label" style="margin-bottom: 10px;">Inside My Mind</div>
+            <div class="mind-row">
+              <span class="mind-num">01</span>
+              <div>
+                <div class="mind-title">Mathematics</div>
+                <span class="mind-desc">Finding elegance in equations, symmetry, and orbital patterns.</span>
+              </div>
+              <span class="mind-tag">Structure</span>
+            </div>
+
+            <div class="mind-row">
+              <span class="mind-num">02</span>
+              <div>
+                <div class="mind-title">Analytical Thinking</div>
+                <span class="mind-desc">Breaking complex systems down until only the essential truth remains.</span>
+              </div>
+              <span class="mind-tag">Method</span>
+            </div>
+
+            <div class="mind-row">
+              <span class="mind-num">03</span>
+              <div>
+                <div class="mind-title">Deep Curiosity</div>
+                <span class="mind-desc">Always looking one layer past the obvious — down to atoms or out to stars.</span>
+              </div>
+              <span class="mind-tag">Drive</span>
+            </div>
+
+            <div class="mind-row">
+              <span class="mind-num">04</span>
+              <div>
+                <div class="mind-title">Structured Simplicity</div>
+                <span class="mind-desc">Removing noise until every idea stands sharply on its own.</span>
+              </div>
+              <span class="mind-tag">Craft</span>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- Pull Quote -->
+    <section class="quote-band" aria-label="Quote">
+      <div class="container reveal">
+        <blockquote class="quote-text">“Clarity is Power.”</blockquote>
+        <div class="quote-attr">kunalhjp.in</div>
+      </div>
+    </section>
+  </main>
+
+  <!-- Footer & Contact -->
+  <footer class="site-footer" id="contact">
+    <div class="container">
+      <div class="contact-box reveal">
+        <div class="section-label">Get in touch</div>
+        <h2 class="contact-heading">Have an idea worth <em>exploring?</em></h2>
+        <div class="contact-actions">
+          <a href="mailto:pagalhu@gmail.com" class="email-chip">pagalhu@gmail.com</a>
+          <button type="button" class="btn-primary" id="copyEmailBtn">Copy Email</button>
+        </div>
+      </div>
+
+      <div class="footer-bottom">
+        <span>© 2027 Kunal • kunalhjp.in</span>
+        <span>Outer planet imagery via NASA / ESA Hubble, Cassini &amp; Voyager 2 (Public Domain)</span>
+      </div>
+    </div>
+  </footer>
+
+  <!-- Full-Screen Planet Deep-Dive Modal -->
+  <div class="modal-backdrop" id="planetModal" role="dialog" aria-modal="true" aria-hidden="true" aria-labelledby="modalTitle">
+    <div class="modal-sheet">
+      <button type="button" class="modal-close" id="modalCloseBtn" aria-label="Close planet details">×</button>
+
+      <div class="modal-layout">
+        <div class="modal-visual">
+          <img id="modalImg" src="assets/planets/earth.webp" alt="">
+          <div class="modal-credit" id="modalCredit"></div>
+        </div>
+
+        <div>
+          <div class="modal-kicker" id="modalKicker"></div>
+          <h3 class="modal-title" id="modalTitle"></h3>
+          <p class="modal-tagline" id="modalTagline"></p>
+          <p class="modal-desc" id="modalDesc"></p>
+
+          <div class="modal-stats-grid" id="modalStatsGrid"></div>
+
+          <div class="modal-atmo">
+            <div class="modal-atmo-title">Atmospheric Composition</div>
+            <div id="modalAtmoBars"></div>
+          </div>
+
+          <div class="modal-fact" id="modalFact"></div>
+
+          <div class="modal-nav">
+            <button type="button" class="btn-ghost" id="modalPrevBtn">← Previous</button>
+            <button type="button" class="btn-ghost" id="modalNextBtn">Next World →</button>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Toast Notification -->
+  <div class="toast" id="toast" role="status" aria-live="polite"></div>
+
+  <script src="script.js"></script>
 </body>
 </html>
