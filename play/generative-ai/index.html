@@ -110,6 +110,12 @@ textarea#prompt::placeholder{color:#6d79a8}
   border:1.5px solid var(--border);color:var(--text);font:inherit;outline:none}
 .token-row input:focus{border-color:var(--purple)}
 #tokenStatus{margin-top:12px;font-weight:700;color:var(--text)}
+#workerStatus{margin-top:12px;font-weight:700;color:var(--text);line-height:1.6}
+.backend-badge{display:inline-block;margin-top:14px;padding:7px 16px;border-radius:999px;font-size:.82rem;font-weight:800;
+  background:rgba(34,211,238,.13);color:#a5f3fc;border:1px solid rgba(34,211,238,.45)}
+.backend-badge.fast{background:rgba(52,211,153,.15);color:#a7f3d0;border-color:rgba(52,211,153,.5)}
+.hist-noimg{width:100%;aspect-ratio:1/1;display:flex;align-items:center;justify-content:center;text-align:center;
+  padding:16px;background:linear-gradient(150deg,#18224a,#0a0f28);color:var(--cyan);font-weight:800;line-height:1.5}
 /* ---------- result ---------- */
 #resultSection{display:none;margin-top:26px}
 #resultSection.show{display:block}
@@ -187,6 +193,7 @@ footer b{color:var(--text)}
     <h1>Generative AI</h1>
     <p class="lead">Jo mann me hai, wo likho — <b>AI waisi hi image bana dega.</b>
     Realistic photo, anime, 3D cartoon, poster, logo… saare styles free hain.</p>
+    <span class="backend-badge" id="backendBadge">🐢 Free slow mode (45s)</span>
   </div>
 
   <div class="panel">
@@ -243,6 +250,26 @@ footer b{color:var(--text)}
     </div>
   </div>
 
+  <div class="panel settings-panel" id="workerSettings">
+    <h2>⚡ Cloudflare fast mode (45s wait khatm)</h2>
+    <p>Apna free Cloudflare Worker laga do to images <b style="color:var(--text)">bina 45 second wait</b> ke fast banengi.
+    Worker URL sirf <b style="color:var(--text)">tumhare is browser</b> me save hota hai.</p>
+    <ol>
+      <li><a href="https://cloudflare.com" target="_blank" rel="noopener noreferrer">cloudflare.com</a> par free account banao</li>
+      <li>Dashboard me <b style="color:var(--text)">Workers &amp; Pages</b> kholo → <b style="color:var(--text)">Create Worker</b></li>
+      <li>Worker code paste karo (code atla dega) → Deploy karo</li>
+      <li>Worker ki <b style="color:var(--text)">Settings → Bindings</b> me <b style="color:var(--text)">Workers AI</b> binding jodo, naam rakho <b style="color:var(--text)">AI</b></li>
+      <li>Phir se Deploy karo aur Worker ka URL (jaise https://naam.workers.dev) neeche paste karo</li>
+    </ol>
+    <div class="token-row">
+      <input type="url" id="workerUrlInput" autocomplete="off" spellcheck="false" placeholder="https://tumhara-worker.workers.dev">
+      <button class="btn" id="saveWorkerBtn" type="button">💾 Worker URL save karo</button>
+      <button class="btn" id="testWorkerBtn" type="button">🔌 Test connection</button>
+      <button class="btn danger" id="clearWorkerBtn" type="button" style="display:none">Worker hatao</button>
+    </div>
+    <p id="workerStatus"></p>
+  </div>
+
   <div class="panel settings-panel" id="tokenSettings">
     <h2>🔑 Unlimited / fast chahiye?</h2>
     <p>Bina token ke free service <b style="color:var(--text)">45 second me 1 image</b> deti hai, isliye app line (queue) lagata hai.
@@ -289,10 +316,11 @@ footer b{color:var(--text)}
 
   <footer>
     <b>Generative AI</b> · kunalhjp.in<br>
-    Images <b>Pollinations AI</b> ki free service se banti hain. Bina token ke free service
+    Cloudflare Worker laga ho to images tumhare <b>Cloudflare fast mode</b> se banti hain; Worker fail ho jaye to app khud
+    Pollinations free mode par aa jata hai. Bina token ke free service
     <b>45 second me 1 image</b> deti hai, isliye app images ko line (queue) me ek-ek karke banata hai
     taaki limit wala banner na aaye. Apna free token laga do to gap ~3 second ho jata hai aur images fast banti hain.<br>
-    History aur token sirf tumhare is browser me save hote hain.
+    History, token aur Worker URL sirf tumhare is browser me save hote hain.
   </footer>
 </div>
 
@@ -369,6 +397,9 @@ var QUEUE_GAP_TOKEN_MS = 3000;   /* apna token ho to fast */
 var LAST_REQUEST_KEY = "genai-last-request-v1";
 var TOKEN_KEY = "genai-pollinations-token-v1";
 var QUEUE_EXPLAINED_KEY = "genai-queue-explained-v1";
+var QUEUE_GAP_WORKER_MS = 1000;  /* Cloudflare fast mode: bas halki si spacing */
+var WORKER_URL_KEY = "genai-cloudflare-worker-url-v1";
+var WORKER_LAST_REQUEST_KEY = "genai-worker-last-request-v1";
 function defaultStore(){ try{ return window.localStorage; }catch(e){ return null; } }
 function storeGet(store, key){
   try{ var s = store || defaultStore(); return s ? s.getItem(key) : null; }catch(e){ return null; }
@@ -390,12 +421,47 @@ function setToken(store, token){
 }
 function clearToken(store){ storeRemove(store, TOKEN_KEY); }
 function gapForToken(token){ return token ? QUEUE_GAP_TOKEN_MS : QUEUE_GAP_ANON_MS; }
-function currentGapMs(){ return gapForToken(getToken(null)); }
-function getLastRequest(store){
-  var v = Number(storeGet(store, LAST_REQUEST_KEY));
+function normalizeWorkerUrl(url){
+  var u = String(url || "").trim().replace(/\/+$/, "");
+  if(!u) return "";
+  if(!/^https?:\/\//i.test(u)) u = "https://" + u;
+  return u.replace(/\/+$/, "");
+}
+function getWorkerUrl(store){
+  return normalizeWorkerUrl(storeGet(store, WORKER_URL_KEY));
+}
+function setWorkerUrl(store, url){
+  var u = normalizeWorkerUrl(url);
+  if(u) storeSet(store, WORKER_URL_KEY, u); else storeRemove(store, WORKER_URL_KEY);
+  return u;
+}
+function clearWorkerUrl(store){ storeRemove(store, WORKER_URL_KEY); }
+function gapForBackend(backend, token){
+  if(backend === "cloudflare") return QUEUE_GAP_WORKER_MS;
+  return gapForToken(token);
+}
+function currentBackend(){ return getWorkerUrl(null) ? "cloudflare" : "pollinations"; }
+function currentGapMs(backend){
+  return gapForBackend(backend || currentBackend(), getToken(null));
+}
+function buildWorkerRequest(fullPrompt, sizeId, seed){
+  var s = sizeById(sizeId);
+  return {prompt: String(fullPrompt || ""), width: s.width, height: s.height,
+          steps: 4, seed: Number(seed) || 0};
+}
+function shouldFallbackToPollinations(status){
+  /* status 0/null = network fail; 429 = quota; 5xx = worker/server dikkat */
+  return !status || status === 429 || status >= 500;
+}
+function getLastRequest(store, backend){
+  var key = backend === "cloudflare" ? WORKER_LAST_REQUEST_KEY : LAST_REQUEST_KEY;
+  var v = Number(storeGet(store, key));
   return isFinite(v) && v > 0 ? v : 0;
 }
-function setLastRequest(store, ts){ storeSet(store, LAST_REQUEST_KEY, String(ts)); }
+function setLastRequest(store, ts, backend){
+  var key = backend === "cloudflare" ? WORKER_LAST_REQUEST_KEY : LAST_REQUEST_KEY;
+  storeSet(store, key, String(ts));
+}
 function waitMs(now, last, gap){
   if(!last) return 0;
   return Math.max(0, last + gap - now);
@@ -561,7 +627,9 @@ function setQueuedCard(index, seconds, gapMs){
   var why = $("queueWhy-"+index);
   if(why) why.textContent = gapMs > QUEUE_GAP_TOKEN_MS
     ? "Free service 45 second me 1 image deti hai, isliye line lagayi hai taaki limit wala banner na aaye."
-    : "Token laga hai, isliye gap sirf ~3 second ka hai.";
+    : (gapMs <= QUEUE_GAP_WORKER_MS
+        ? "Cloudflare fast mode hai — bas ek second ki spacing hai."
+        : "Token laga hai, isliye gap sirf ~3 second ka hai.");
 }
 function setLoadingCard(index){
   var frame = $("frame-"+index); if(!frame) return;
@@ -584,19 +652,20 @@ function showCancelledCard(index){
 }
 /* Ek request slot lo: pichhli request se gap pura hone tak countdown dikhao.
    Slot milte hi last-request time save hota hai (reload par bhi gap banta hai). */
-async function waitForSlot(index, token){
+async function waitForSlot(index, token, backend){
+  backend = backend || "pollinations";
   state.waiting = true; updateCancelQueueBtn();
   while(token === state.genToken && !state.queueCancel){
-    var gap = currentGapMs(), now = Date.now();
-    var wait = waitMs(now, getLastRequest(null), gap);
+    var gap = currentGapMs(backend), now = Date.now();
+    var wait = waitMs(now, getLastRequest(null, backend), gap);
     if(wait <= 0) break;
-    showQueueNoteOnce();
+    if(backend === "pollinations" && gap > QUEUE_GAP_TOKEN_MS) showQueueNoteOnce();
     setQueuedCard(index, countdownSeconds(now + wait, now), gap);
     await sleep(Math.min(250, wait));
   }
   state.waiting = false; updateCancelQueueBtn();
   if(token !== state.genToken || state.queueCancel) return false;
-  setLastRequest(null, Date.now());
+  setLastRequest(null, Date.now(), backend);
   return true;
 }
 function loadImage(url, timeoutMs){
@@ -636,7 +705,7 @@ function showErrorCard(index, req, retrySeed){
               enhance:req.enhance, count:1, seed:retrySeed});
   });
 }
-function showResultCard(index, req, seed, url){
+function showResultCard(index, req, seed, url, backend){
   var frame = $("frame-"+index); if(!frame) return;
   frame.innerHTML = "";
   var img = document.createElement("img");
@@ -651,7 +720,8 @@ function showResultCard(index, req, seed, url){
     "<b>Style:</b> " + escapeHtml(styleById(req.style).label) +
     " · <b>Size:</b> " + size.width + "×" + size.height +
     " · <b>Model:</b> " + escapeHtml(req.model) +
-    " · <b>Seed:</b> " + escapeHtml(String(seed));
+    " · <b>Seed:</b> " + escapeHtml(String(seed)) +
+    " · <b>Backend:</b> " + (backend === "cloudflare" ? "⚡ Cloudflare fast" : "🐢 Pollinations free");
   var actions = $("actions-"+index); actions.innerHTML = "";
   function addBtn(label, fn){
     var b = document.createElement("button");
@@ -670,9 +740,78 @@ function showResultCard(index, req, seed, url){
     window.scrollTo({top:0, behavior:"smooth"});
   });
 }
+async function fetchWorkerImage(workerUrl, fullPrompt, req, seed){
+  var ctrl = (typeof AbortController !== "undefined") ? new AbortController() : null;
+  var timer = ctrl ? setTimeout(function(){ ctrl.abort(); }, 90000) : null;
+  try{
+    var res = await fetch(workerUrl + "/image", {
+      method: "POST",
+      headers: {"Content-Type": "application/json"},
+      body: JSON.stringify(buildWorkerRequest(fullPrompt, req.size, seed)),
+      signal: ctrl ? ctrl.signal : undefined
+    });
+    if(!res.ok){
+      var msg = "";
+      try{ var j = await res.json(); msg = (j && j.error) || ""; }catch(e){}
+      var err = new Error(msg || ("Worker error " + res.status));
+      err.status = res.status;
+      throw err;
+    }
+    var blob = await res.blob();
+    if(!blob || !blob.size) throw new Error("Worker ne khaali image bheji");
+    return URL.createObjectURL(blob);
+  }catch(e){
+    if(e && e.name === "AbortError"){
+      var t = new Error("Worker ne bahut time liya (timeout)");
+      t.status = 0; throw t;
+    }
+    if(e && e.status === undefined) e.status = 0; /* network fail */
+    throw e;
+  }finally{
+    if(timer) clearTimeout(timer);
+  }
+}
 async function generateOne(index, req, seed, token){
   var fullPrompt = buildFullPrompt(req.prompt, req.style, req.enhance);
   var curSeed = seed, url = "";
+  var workerUrl = getWorkerUrl(null);
+  if(workerUrl){
+    if(token !== state.genToken) return false;
+    var slotOk = await waitForSlot(index, token, "cloudflare");
+    if(!slotOk) return false;
+    setLoadingCard(index);
+    var wStarted = Date.now();
+    var wTick = setInterval(function(){
+      var el = $("elapsed-"+index), bar = $("prog-"+index);
+      var secs = Math.floor((Date.now()-wStarted)/1000);
+      if(el) el.textContent = String(secs);
+      if(bar) bar.style.width = Math.min(92, 8 + secs*4) + "%";
+    }, 500);
+    try{
+      var blobUrl = await fetchWorkerImage(workerUrl, fullPrompt, req, curSeed);
+      clearInterval(wTick);
+      if(token !== state.genToken) return false;
+      showResultCard(index, req, curSeed, blobUrl, "cloudflare");
+      addToHistory(null, {
+        id: Date.now() + "-" + index + "-" + curSeed,
+        prompt: req.prompt, style: req.style, size: req.size, model: req.model,
+        enhance: !!req.enhance, seed: curSeed, url: "", backend: "cloudflare", ts: Date.now()
+      });
+      renderHistory();
+      return true;
+    }catch(wErr){
+      clearInterval(wTick);
+      if(token !== state.genToken) return false;
+      if(state.queueCancel){ showErrorCard(index, req, randomSeed()); return true; }
+      if(!shouldFallbackToPollinations(wErr && wErr.status)){
+        showErrorCard(index, req, randomSeed());
+        return true;
+      }
+      toast("⚡ Cloudflare nahi chala (" + ((wErr && wErr.message) || "error") +
+            ") — free slow mode se bana raha hoon");
+      /* neeche Pollinations queue wala rasta chalega — sirf ek baar, loop nahi */
+    }
+  }
   for(var attempt=0; attempt<2; attempt++){
     if(token !== state.genToken) return false;
     var acquired = await waitForSlot(index, token);
@@ -697,7 +836,7 @@ async function generateOne(index, req, seed, token){
       if(attempt === 0){
         /* ek baar naye seed se retry — wo bhi line/gap ke baad hi jayegi */
         curSeed = randomSeed();
-        setQueuedCard(index, Math.ceil(currentGapMs()/1000), currentGapMs());
+        setQueuedCard(index, Math.ceil(currentGapMs("pollinations")/1000), currentGapMs("pollinations"));
         continue;
       }
       showErrorCard(index, req, randomSeed());
@@ -705,11 +844,11 @@ async function generateOne(index, req, seed, token){
     }
   }
   if(token !== state.genToken) return false;
-  showResultCard(index, req, curSeed, url);
+  showResultCard(index, req, curSeed, url, "pollinations");
   addToHistory(null, {
     id: Date.now() + "-" + index + "-" + curSeed,
     prompt: req.prompt, style: req.style, size: req.size, model: req.model,
-    enhance: !!req.enhance, seed: curSeed, url: stripToken(url), ts: Date.now()
+    enhance: !!req.enhance, seed: curSeed, url: stripToken(url), backend: "pollinations", ts: Date.now()
   });
   renderHistory();
   return true;
@@ -742,7 +881,7 @@ async function generate(opts){
   state.queueTotal = req.count;
   setGenerating(true);
   updateCancelQueueBtn();
-  if(req.count > 1) showQueueNoteOnce();
+  if(req.count > 1 && !getWorkerUrl(null) && !getToken(null)) showQueueNoteOnce();
   var section = $("resultSection");
   section.classList.add("show");
   var grid = $("resultGrid");
@@ -842,8 +981,15 @@ function renderHistory(){
     var card = document.createElement("button");
     card.type = "button"; card.className = "hist-item";
     card.title = "Tap karke bada dekho";
-    var img = document.createElement("img");
-    img.src = applyToken(item.url, getToken(null)); img.alt = item.prompt; img.loading = "lazy";
+    var img;
+    if(item.url){
+      img = document.createElement("img");
+      img.src = applyToken(item.url, getToken(null)); img.alt = item.prompt; img.loading = "lazy";
+    }else{
+      img = document.createElement("div");
+      img.className = "hist-noimg";
+      img.textContent = "⚡ Cloudflare image\nTap karke dobara banao";
+    }
     var cap = document.createElement("div");
     cap.className = "hp";
     cap.textContent = item.prompt + " · " + styleById(item.style).label;
@@ -878,12 +1024,65 @@ function openHistoryItem(item){
   var req = {prompt:item.prompt, style:state.style, size:state.size,
              model:state.model, enhance:!!item.enhance, count:1};
   state.lastRequest = req;
-  showResultCard(0, req, item.seed, applyToken(item.url, getToken(null)));
+  if(!item.url){
+    toast("⚡ Cloudflare wali image dobara bana raha hoon — same prompt, same seed");
+    generate({prompt:item.prompt, style:state.style, size:state.size, model:state.model,
+              enhance:!!item.enhance, count:1, seed:item.seed});
+    return;
+  }
+  showResultCard(0, req, item.seed, applyToken(item.url, getToken(null)), item.backend || "pollinations");
   section.scrollIntoView({behavior:"smooth", block:"start"});
   toast("Purani image khul gayi — seed bhi set kar diya 🌱");
 }
 
 /* ================= wire up ================= */
+function renderBackendStatus(){
+  var workerUrl = getWorkerUrl(null);
+  var badge = $("backendBadge");
+  if(badge){
+    badge.textContent = workerUrl ? "⚡ Cloudflare fast mode" : "🐢 Free slow mode (45s)";
+    badge.className = "backend-badge" + (workerUrl ? " fast" : "");
+  }
+  var clearBtn = $("clearWorkerBtn");
+  if(clearBtn) clearBtn.style.display = workerUrl ? "" : "none";
+  var input = $("workerUrlInput");
+  if(input && document.activeElement !== input) input.value = workerUrl || "";
+  var status = $("workerStatus");
+  if(status && !status.dataset.locked){
+    status.textContent = workerUrl
+      ? "✅ Worker save hai: " + workerUrl + " — images fast mode se banengi. Fail ho to app khud free slow mode par aa jayega."
+      : "Abhi Worker nahi laga hai — free slow mode chal raha hai (45 second me 1 image).";
+  }
+}
+async function testWorkerConnection(){
+  var raw = $("workerUrlInput").value.trim() || getWorkerUrl(null);
+  var workerUrl = normalizeWorkerUrl(raw);
+  var status = $("workerStatus");
+  status.dataset.locked = "1";
+  if(!workerUrl){
+    status.textContent = "⚠️ Pehle Worker URL paste karo, phir test karo.";
+    return;
+  }
+  status.textContent = "🔌 Connection test ho raha hai… " + workerUrl + "/health";
+  try{
+    var ctrl = (typeof AbortController !== "undefined") ? new AbortController() : null;
+    var timer = ctrl ? setTimeout(function(){ ctrl.abort(); }, 20000) : null;
+    var res = await fetch(workerUrl + "/health", {signal: ctrl ? ctrl.signal : undefined});
+    if(timer) clearTimeout(timer);
+    var data = null;
+    try{ data = await res.json(); }catch(e){}
+    if(res.ok && data && data.ok && data.ai_bound){
+      status.textContent = "✅ Connection OK hai aur Workers AI binding (AI) bhi laga hai — fast mode taiyaar hai! URL save karna mat bhoolna.";
+      toast("⚡ Cloudflare connection OK hai");
+    }else if(res.ok && data && data.ok && !data.ai_bound){
+      status.textContent = "⚠️ Worker chal raha hai, lekin Workers AI binding nahi mila. Cloudflare dashboard me Worker → Settings → Bindings → Workers AI jodo, naam AI rakho, phir Deploy karke dobara test karo.";
+    }else{
+      status.textContent = "❌ Worker ne sahi jawab nahi diya (HTTP " + res.status + "). URL sahi hai aur Worker deploy hua hai, ye check karo.";
+    }
+  }catch(e){
+    status.textContent = "❌ Connection fail ho gaya — URL galat ho sakta hai ya Worker abhi deploy nahi hua. URL check karke dobara test karo.";
+  }
+}
 function renderTokenStatus(){
   var has = !!getToken(null);
   $("tokenStatus").textContent = has
@@ -897,6 +1096,23 @@ function renderTokenStatus(){
 function init(){
   renderAllChips();
   renderTokenStatus();
+  renderBackendStatus();
+  $("saveWorkerBtn").addEventListener("click", function(){
+    var raw = $("workerUrlInput").value.trim();
+    if(!raw){ toast("Pehle Worker URL paste karo ⚡"); $("workerUrlInput").focus(); return; }
+    var saved = setWorkerUrl(null, raw);
+    var status = $("workerStatus"); delete status.dataset.locked;
+    renderBackendStatus();
+    toast("⚡ Cloudflare fast mode ON — " + saved);
+  });
+  $("testWorkerBtn").addEventListener("click", function(){ testWorkerConnection(); });
+  $("clearWorkerBtn").addEventListener("click", function(){
+    clearWorkerUrl(null);
+    $("workerUrlInput").value = "";
+    var status = $("workerStatus"); delete status.dataset.locked;
+    renderBackendStatus();
+    toast("Worker hata diya — free slow mode (45s) wapas");
+  });
   $("saveTokenBtn").addEventListener("click", function(){
     var val = $("tokenInput").value.trim();
     if(!val){ toast("Pehle token paste karo 🔑"); $("tokenInput").focus(); return; }
@@ -979,7 +1195,12 @@ if(typeof window !== "undefined"){
     getToken:getToken, setToken:setToken, clearToken:clearToken,
     gapForToken:gapForToken, getLastRequest:getLastRequest, setLastRequest:setLastRequest,
     waitMs:waitMs, countdownSeconds:countdownSeconds, queueSchedule:queueSchedule,
-    stripToken:stripToken, applyToken:applyToken
+    stripToken:stripToken, applyToken:applyToken,
+    QUEUE_GAP_WORKER_MS:QUEUE_GAP_WORKER_MS,
+    normalizeWorkerUrl:normalizeWorkerUrl, getWorkerUrl:getWorkerUrl,
+    setWorkerUrl:setWorkerUrl, clearWorkerUrl:clearWorkerUrl,
+    gapForBackend:gapForBackend, currentBackend:currentBackend, currentGapMs:currentGapMs,
+    buildWorkerRequest:buildWorkerRequest, shouldFallbackToPollinations:shouldFallbackToPollinations
   };
 }
 </script>
