@@ -1,59 +1,392 @@
 <!DOCTYPE html>
 <html lang="en">
 <head>
-<meta charset="UTF-8">
-<meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>Play — Games | kunalhjp.in</title>
-<meta name="description" content="Three interactive games: Lost World, Cosmic Racer and Hide & Hunt 3D prop-hunt multiplayer game.">
-<style>
-:root{--bg:#070b1d;--card:#111936;--card2:#18224a;--text:#eef2ff;--muted:#a8b3d9;--cyan:#22d3ee;--purple:#8b5cf6;--pink:#ec4899;--border:rgba(148,163,255,.22)}
-*{box-sizing:border-box;margin:0;padding:0}
-body{font-family:system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;background:radial-gradient(1000px 500px at 80% -10%,rgba(139,92,246,.35),transparent),radial-gradient(800px 400px at 0% 0%,rgba(34,211,238,.25),transparent),var(--bg);color:var(--text);min-height:100vh}
-.wrap{max-width:1100px;margin:0 auto;padding:48px 20px 64px}
-a.back{color:var(--cyan);text-decoration:none;font-weight:600}
-h1{font-size:clamp(2rem,6vw,3.4rem);margin:18px 0 10px;background:linear-gradient(90deg,var(--cyan),var(--purple),var(--pink));-webkit-background-clip:text;background-clip:text;color:transparent}
-.lead{color:var(--muted);font-size:1.08rem;max-width:720px;line-height:1.6}
-.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(280px,1fr));gap:22px;margin-top:36px}
-.card{display:block;text-decoration:none;color:inherit;background:linear-gradient(160deg,var(--card2),var(--card));border:1px solid var(--border);border-radius:20px;padding:28px;transition:transform .25s,box-shadow .25s}
-.card:hover{transform:translateY(-6px);box-shadow:0 18px 40px rgba(0,0,0,.45)}
-.icon{font-size:2.6rem;margin-bottom:14px}
-.card h2{font-size:1.4rem;margin-bottom:8px}
-.card p{color:var(--muted);line-height:1.55;margin-bottom:16px}
-.tag{display:inline-block;padding:4px 12px;border-radius:999px;font-size:.78rem;font-weight:700;letter-spacing:.04em;background:rgba(34,211,238,.15);color:var(--cyan);border:1px solid rgba(34,211,238,.4)}
-.tag.new{background:rgba(236,72,153,.15);color:#f9a8d4;border-color:rgba(236,72,153,.45)}
-.play{display:inline-block;margin-top:16px;font-weight:700;color:var(--cyan)}
-footer{margin-top:44px;color:var(--muted);font-size:.9rem}
-</style>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Play — 3D Worlds &amp; Games | kunalhjp.in</title>
+  <meta name="description" content="Explore four playable 3D games built for kunalhjp.in: Lost World, Cosmic Racer, Hide & Hunt (P2P), and Hide & Hunt Pro (5 PBR maps + WebSocket multiplayer).">
+  <meta name="theme-color" content="#03050a">
+
+  <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='32' fill='%23020307'/%3E%3Ccircle cx='32' cy='32' r='14' fill='%23f4f1ea'/%3E%3Cellipse cx='32' cy='32' rx='26' ry='9' fill='none' stroke='%23d9b382' stroke-width='2.5' transform='rotate(-22 32 32)'/%3E%3C/svg%3E">
+
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Instrument+Serif:ital@0;1&family=JetBrains+Mono:wght@400;500&family=Space+Grotesk:wght@400;500;600;700&display=swap" rel="stylesheet">
+
+  <style>
+    :root {
+      --bg: #03050a;
+      --text: #f4f1ea;
+      --muted: rgba(244, 241, 234, 0.56);
+      --line: rgba(255, 255, 255, 0.11);
+      --line-strong: rgba(255, 255, 255, 0.28);
+    }
+
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+
+    body {
+      min-height: 100vh;
+      background:
+        radial-gradient(circle at 18% 22%, rgba(72, 132, 86, 0.18) 0%, transparent 45%),
+        radial-gradient(circle at 82% 76%, rgba(168, 92, 196, 0.18) 0%, transparent 46%),
+        var(--bg);
+      color: var(--text);
+      font-family: 'Space Grotesk', system-ui, sans-serif;
+      display: flex;
+      flex-direction: column;
+      padding: 0 clamp(20px, 4vw, 52px);
+    }
+
+    header {
+      height: 78px;
+      max-width: 1400px;
+      width: 100%;
+      margin: 0 auto;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+    }
+
+    .brand {
+      display: inline-flex;
+      align-items: center;
+      gap: 10px;
+      text-decoration: none;
+      color: var(--text);
+      font-weight: 600;
+      letter-spacing: 0.22em;
+      font-size: 0.92rem;
+    }
+
+    .back-link {
+      text-decoration: none;
+      color: var(--muted);
+      font-family: 'JetBrains Mono', monospace;
+      font-size: 0.78rem;
+      padding: 8px 16px;
+      border-radius: 999px;
+      border: 1px solid var(--line);
+      transition: color 0.25s ease, border-color 0.25s ease, background 0.25s ease;
+    }
+    .back-link:hover {
+      color: var(--text);
+      border-color: var(--line-strong);
+      background: rgba(255, 255, 255, 0.05);
+    }
+
+    main {
+      flex: 1;
+      max-width: 1400px;
+      width: 100%;
+      margin: 0 auto;
+      display: flex;
+      flex-direction: column;
+      justify-content: center;
+      padding: 32px 0 68px;
+    }
+
+    .kicker {
+      font-family: 'JetBrains Mono', monospace;
+      font-size: 0.72rem;
+      letter-spacing: 0.16em;
+      text-transform: uppercase;
+      color: var(--muted);
+      margin-bottom: 14px;
+    }
+
+    h1 {
+      font-size: clamp(2.4rem, 5vw, 4rem);
+      font-weight: 600;
+      letter-spacing: -0.03em;
+      line-height: 1.02;
+    }
+
+    h1 em {
+      font-family: 'Instrument Serif', Georgia, serif;
+      font-style: italic;
+      font-weight: 400;
+    }
+
+    .lead {
+      margin-top: 14px;
+      max-width: 580px;
+      color: var(--muted);
+      font-size: 0.98rem;
+      line-height: 1.6;
+    }
+
+    .grid {
+      margin-top: 38px;
+      display: grid;
+      grid-template-columns: repeat(4, minmax(0, 1fr));
+      gap: 18px;
+    }
+
+    .card {
+      position: relative;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      min-height: 400px;
+      border-radius: 24px;
+      padding: 24px;
+      text-decoration: none;
+      color: var(--text);
+      border: 1px solid var(--line);
+      overflow: hidden;
+      transition: transform 0.45s cubic-bezier(0.16, 1, 0.3, 1), border-color 0.3s ease, box-shadow 0.4s ease;
+    }
+
+    .card:hover {
+      transform: translateY(-6px);
+      border-color: var(--line-strong);
+      box-shadow: 0 24px 60px rgba(0, 0, 0, 0.45);
+    }
+
+    .card-dino {
+      background:
+        radial-gradient(circle at 82% 20%, rgba(255, 198, 92, 0.24) 0%, transparent 42%),
+        radial-gradient(circle at 18% 82%, rgba(46, 125, 78, 0.38) 0%, transparent 56%),
+        linear-gradient(150deg, #0d1f16 0%, #091310 55%, #16180f 100%);
+    }
+
+    .card-space {
+      background:
+        radial-gradient(circle at 80% 18%, rgba(98, 245, 255, 0.24) 0%, transparent 40%),
+        radial-gradient(circle at 20% 80%, rgba(255, 108, 196, 0.3) 0%, transparent 55%),
+        linear-gradient(150deg, #25114a 0%, #1a0c36 55%, #0e1c42 100%);
+    }
+
+    .card-p2p {
+      background:
+        radial-gradient(circle at 82% 18%, rgba(56, 189, 248, 0.26) 0%, transparent 44%),
+        radial-gradient(circle at 18% 82%, rgba(236, 72, 153, 0.28) 0%, transparent 54%),
+        linear-gradient(150deg, #0f1b38 0%, #141932 55%, #231336 100%);
+    }
+
+    .card-hunt {
+      background:
+        radial-gradient(circle at 84% 18%, rgba(255, 178, 92, 0.32) 0%, transparent 44%),
+        radial-gradient(circle at 16% 84%, rgba(32, 184, 176, 0.34) 0%, transparent 54%),
+        linear-gradient(150deg, #102a36 0%, #13202d 55%, #2b1d17 100%);
+      border-color: rgba(255, 190, 120, 0.32);
+    }
+
+    .card-badge-new {
+      padding: 3px 8px;
+      border-radius: 999px;
+      background: rgba(255, 178, 92, 0.2);
+      border: 1px solid rgba(255, 190, 120, 0.45);
+      color: #ffd59e;
+      font-size: 0.6rem;
+      font-weight: 600;
+    }
+
+    .card-top {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 6px;
+      font-family: 'JetBrains Mono', monospace;
+      font-size: 0.66rem;
+      letter-spacing: 0.06em;
+      text-transform: uppercase;
+      color: rgba(255, 255, 255, 0.72);
+    }
+
+    .card-icon {
+      font-size: 2.35rem;
+      line-height: 1;
+      margin: 18px 0 10px;
+    }
+
+    .card h2 {
+      font-size: clamp(1.38rem, 1.8vw, 1.75rem);
+      font-weight: 600;
+      letter-spacing: -0.025em;
+      line-height: 1.08;
+    }
+
+    .card-sub {
+      font-family: 'Instrument Serif', Georgia, serif;
+      font-style: italic;
+      font-size: 1.1rem;
+      color: rgba(244, 241, 234, 0.85);
+      margin-top: 3px;
+    }
+
+    .card p {
+      margin-top: 10px;
+      font-size: 0.85rem;
+      line-height: 1.54;
+      color: rgba(244, 241, 234, 0.74);
+    }
+
+    .card-tags {
+      margin-top: 16px;
+      display: flex;
+      flex-wrap: wrap;
+      gap: 6px;
+    }
+
+    .tag {
+      padding: 4px 9px;
+      border-radius: 999px;
+      background: rgba(255, 255, 255, 0.08);
+      border: 1px solid rgba(255, 255, 255, 0.14);
+      font-family: 'JetBrains Mono', monospace;
+      font-size: 0.62rem;
+      color: rgba(255, 255, 255, 0.86);
+    }
+
+    .card-cta {
+      margin-top: 22px;
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      width: fit-content;
+      padding: 10px 18px;
+      border-radius: 999px;
+      background: var(--text);
+      color: #070a0d;
+      font-weight: 600;
+      font-size: 0.84rem;
+      transition: transform 0.25s ease;
+    }
+
+    .card:hover .card-cta {
+      transform: translateX(4px);
+    }
+
+    footer {
+      max-width: 1400px;
+      width: 100%;
+      margin: 0 auto;
+      padding: 20px 0 32px;
+      border-top: 1px solid var(--line);
+      font-family: 'JetBrains Mono', monospace;
+      font-size: 0.7rem;
+      color: var(--muted);
+      display: flex;
+      justify-content: space-between;
+      flex-wrap: wrap;
+      gap: 12px;
+    }
+
+    @media (max-width: 1180px) {
+      .grid {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+      }
+    }
+
+    @media (max-width: 680px) {
+      .grid {
+        grid-template-columns: 1fr;
+      }
+      .card {
+        min-height: 300px;
+        padding: 22px;
+      }
+    }
+  </style>
 </head>
 <body>
-<div class="wrap">
-<a class="back" href="../">&larr; Back to home</a>
-<h1>Play</h1>
-<p class="lead">Teen interactive games — browser me hi chalte hain, koi install nahi.</p>
-<div class="grid">
-<a class="card" href="../lost-world/vertical-slice.html">
-<div class="icon">🦖</div>
-<span class="tag new">REALISTIC PBR SLICE</span>
-<h2>Lost World</h2>
-<p>Age of Dinosaurs — rebuilt realistic PBR forest slice with sculpted 3D T-Rex, rigged human explorer, branching trees, ferns, waterfall &amp; GLSL lake water.</p>
-<span class="play">Play now &rarr;</span>
-</a>
-<a class="card" href="../cosmic-racer/">
-<div class="icon">🚀</div>
-<span class="tag">RACING GAME</span>
-<h2>Cosmic Racer</h2>
-<p>Race Beyond the Stars — pastel galaxies me spaceship pilot karo, crystals collect karo, asteroids dodge karo, 5 ships unlock karo.</p>
-<span class="play">Play now &rarr;</span>
-</a>
-<a class="card" href="./hide-hunt/">
-<div class="icon">🪑</div>
-<span class="tag new">NEW · 3D MULTIPLAYER</span>
-<h2>Hide &amp; Hunt</h2>
-<p>Prop Hunt: furniture ban ke chhupo ya seeker ban ke dhoondo. Solo bots ke saath, ya doston ke saath room code + voice chat me online khelo.</p>
-<span class="play">Play now &rarr;</span>
-</a>
-</div>
-<footer>kunalhjp.in · Play section</footer>
-</div>
+  <header>
+    <a href="../" class="brand">KUNAL</a>
+    <a href="../" class="back-link">← Back to kunalhjp.in</a>
+  </header>
+
+  <main>
+    <div class="kicker">Interactive 3D Playground • 4 Games</div>
+    <h1>Choose your <em>world.</em></h1>
+    <p class="lead">Real-time 3D experiences built to run directly in your browser — desktop and mobile ready, zero installs required.</p>
+
+    <section class="grid" aria-label="Available 3D games">
+      <a href="../lost-world/vertical-slice.html" class="card card-dino">
+        <div>
+          <div class="card-top">
+            <span>01 • Realistic PBR 3D</span>
+            <span>NEW</span>
+          </div>
+          <div class="card-icon" aria-hidden="true">🦖</div>
+          <h2>LOST WORLD</h2>
+          <div class="card-sub">Age of Dinosaurs</div>
+          <p>Explore the rebuilt realistic PBR prehistoric forest slice featuring a sculpted 3D T-Rex, rigged animated human explorer, branching trees, photogrammetry ferns, waterfall, and custom GLSL lake water.</p>
+          <div class="card-tags">
+            <span class="tag">Realistic PBR</span>
+            <span class="tag">Sculpted T-Rex</span>
+            <span class="tag">Rigged Explorer</span>
+            <span class="tag">GLSL Water</span>
+          </div>
+        </div>
+        <span class="card-cta">Enter Realistic Slice →</span>
+      </a>
+
+      <a href="../cosmic-racer/" class="card card-space">
+        <div>
+          <div class="card-top">
+            <span>02 • 3D Arcade</span>
+            <span>PLAYABLE</span>
+          </div>
+          <div class="card-icon" aria-hidden="true">🚀</div>
+          <h2>COSMIC RACER</h2>
+          <div class="card-sub">Race Beyond the Stars</div>
+          <p>Pilot adorable futuristic spaceships through pastel galaxies. Collect crystals, dodge asteroids, trigger warp boosts, unlock 5 unique ships, and explore 5 dreamy worlds.</p>
+          <div class="card-tags">
+            <span class="tag">5 Spaceships</span>
+            <span class="tag">5 Galaxies</span>
+            <span class="tag">Power-ups</span>
+            <span class="tag">Touch Ready</span>
+          </div>
+        </div>
+        <span class="card-cta">Launch Race →</span>
+      </a>
+
+      <a href="./hide-hunt/" class="card card-p2p">
+        <div>
+          <div class="card-top">
+            <span>03 • P2P Prop Hunt</span>
+            <span>PEERJS</span>
+          </div>
+          <div class="card-icon" aria-hidden="true">🎭</div>
+          <h2>HIDE &amp; HUNT</h2>
+          <div class="card-sub">Instant P2P Edition</div>
+          <p>Direct browser-to-browser Prop Hunt via PeerJS with zero server setup. Hide as 19 prop types across Modern House &amp; Warehouse or hunt with friends using a room code and WebRTC voice.</p>
+          <div class="card-tags">
+            <span class="tag">2 Maps</span>
+            <span class="tag">19 Props</span>
+            <span class="tag">Zero-Server P2P</span>
+            <span class="tag">Voice Chat</span>
+          </div>
+        </div>
+        <span class="card-cta">Play P2P Edition →</span>
+      </a>
+
+      <a href="../hide-and-hunt/" class="card card-hunt">
+        <div>
+          <div class="card-top">
+            <span>04 • 3D PBR Hunt</span>
+            <span class="card-badge-new">NEW</span>
+          </div>
+          <div class="card-icon" aria-hidden="true">🛋️</div>
+          <h2>HIDE &amp; HUNT</h2>
+          <div class="card-sub">Transform. Blend In. Outsmart.</div>
+          <p>Full modular PBR edition with 5 multi-floor maps, 32 detailed props, articulated characters, smart AI bots, WebSocket rooms with host migration &amp; spatial WebRTC voice.</p>
+          <div class="card-tags">
+            <span class="tag">5 PBR Maps</span>
+            <span class="tag">32 Props</span>
+            <span class="tag">Server Rooms</span>
+            <span class="tag">Spatial Voice</span>
+          </div>
+        </div>
+        <span class="card-cta">Play PBR Edition →</span>
+      </a>
+    </section>
+  </main>
+
+  <footer>
+    <span>kunalhjp.in • Play Hub</span>
+    <span>Powered by real-time WebGL &amp; Three.js</span>
+  </footer>
 </body>
 </html>
