@@ -4,7 +4,7 @@
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <title>Play — 3D Worlds &amp; Games | kunalhjp.in</title>
-  <meta name="description" content="Explore four playable 3D games built for kunalhjp.in: Lost World, Cosmic Racer, Hide & Hunt (P2P), and Hide & Hunt Pro (5 PBR maps + WebSocket multiplayer).">
+  <meta name="description" content="Explore three playable 3D games built for kunalhjp.in: Lost World, Cosmic Racer, and Hide & Hunt (5 PBR maps + online multiplayer & voice).">
   <meta name="theme-color" content="#03050a">
 
   <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='32' fill='%23020307'/%3E%3Ccircle cx='32' cy='32' r='14' fill='%23f4f1ea'/%3E%3Cellipse cx='32' cy='32' rx='26' ry='9' fill='none' stroke='%23d9b382' stroke-width='2.5' transform='rotate(-22 32 32)'/%3E%3C/svg%3E">
@@ -116,10 +116,10 @@
     }
 
     .grid {
-      margin-top: 38px;
+      margin-top: 40px;
       display: grid;
-      grid-template-columns: repeat(4, minmax(0, 1fr));
-      gap: 18px;
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+      gap: 22px;
     }
 
     .card {
@@ -127,9 +127,9 @@
       display: flex;
       flex-direction: column;
       justify-content: space-between;
-      min-height: 400px;
-      border-radius: 24px;
-      padding: 24px;
+      min-height: 390px;
+      border-radius: 26px;
+      padding: 28px;
       text-decoration: none;
       color: var(--text);
       border: 1px solid var(--line);
@@ -155,13 +155,6 @@
         radial-gradient(circle at 80% 18%, rgba(98, 245, 255, 0.24) 0%, transparent 40%),
         radial-gradient(circle at 20% 80%, rgba(255, 108, 196, 0.3) 0%, transparent 55%),
         linear-gradient(150deg, #25114a 0%, #1a0c36 55%, #0e1c42 100%);
-    }
-
-    .card-p2p {
-      background:
-        radial-gradient(circle at 82% 18%, rgba(56, 189, 248, 0.26) 0%, transparent 44%),
-        radial-gradient(circle at 18% 82%, rgba(236, 72, 153, 0.28) 0%, transparent 54%),
-        linear-gradient(150deg, #0f1b38 0%, #141932 55%, #231336 100%);
     }
 
     .card-hunt {
@@ -342,44 +335,24 @@
         <span class="card-cta">Launch Race →</span>
       </a>
 
-      <a href="./hide-hunt/" class="card card-p2p">
-        <div>
-          <div class="card-top">
-            <span>03 • P2P Prop Hunt</span>
-            <span>PEERJS</span>
-          </div>
-          <div class="card-icon" aria-hidden="true">🎭</div>
-          <h2>HIDE &amp; HUNT</h2>
-          <div class="card-sub">Instant P2P Edition</div>
-          <p>Direct browser-to-browser Prop Hunt via PeerJS with zero server setup. Hide as 19 prop types across Modern House &amp; Warehouse or hunt with friends using a room code and WebRTC voice.</p>
-          <div class="card-tags">
-            <span class="tag">2 Maps</span>
-            <span class="tag">19 Props</span>
-            <span class="tag">Zero-Server P2P</span>
-            <span class="tag">Voice Chat</span>
-          </div>
-        </div>
-        <span class="card-cta">Play P2P Edition →</span>
-      </a>
-
       <a href="../hide-and-hunt/" class="card card-hunt">
         <div>
           <div class="card-top">
-            <span>04 • 3D PBR Hunt</span>
-            <span class="card-badge-new">NEW</span>
+            <span>03 • 3D Prop Hunt</span>
+            <span class="card-badge-new">NEW • MULTIPLAYER</span>
           </div>
           <div class="card-icon" aria-hidden="true">🛋️</div>
           <h2>HIDE &amp; HUNT</h2>
           <div class="card-sub">Transform. Blend In. Outsmart.</div>
-          <p>Full modular PBR edition with 5 multi-floor maps, 32 detailed props, articulated characters, smart AI bots, WebSocket rooms with host migration &amp; spatial WebRTC voice.</p>
+          <p>Transform into any 3D object with one tap across 5 multi-floor PBR maps. Play solo with AI bots or jump into instant online rooms, 2-player Quick Match &amp; live WebRTC voice chat.</p>
           <div class="card-tags">
             <span class="tag">5 PBR Maps</span>
             <span class="tag">32 Props</span>
-            <span class="tag">Server Rooms</span>
-            <span class="tag">Spatial Voice</span>
+            <span class="tag">Quick Match</span>
+            <span class="tag">Voice Chat</span>
           </div>
         </div>
-        <span class="card-cta">Play PBR Edition →</span>
+        <span class="card-cta">Play Hide &amp; Hunt →</span>
       </a>
     </section>
   </main>
