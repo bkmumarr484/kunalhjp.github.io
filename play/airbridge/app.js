@@ -211,7 +211,7 @@
      ------------------------------------------------------------------------ */
   let mode = 'send';
   let myDeviceName = getStored('ab_device_name', detectDeviceLabel());
-  let serverUrl = getStored('ab_server_url', CFG.SIGNALING_WS_URL || '');
+  let serverUrl = getStored('ab_server_url', '') || CFG.SIGNALING_WS_URL || '';
   let ws = null;
   let myCode = '';
   let sessionExpiresAt = 0;
