@@ -1,0 +1,202 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+  <title>LOST WORLD — Age of Dinosaurs | kunalhjp.in</title>
+  <meta name="description" content="Explore a vast 3D prehistoric open world with 7 connected biomes, waterfalls, hidden caves, volcano, dynamic weather, day/night cycle, and 7 animated dinosaur species.">
+  <meta name="theme-color" content="#0d1712">
+
+  <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='32' fill='%230d1712'/%3E%3Ctext x='50%25' y='56%25' font-size='36' text-anchor='middle' dominant-baseline='middle'%3E%F0%9F%A6%95%3C/text%3E%3C/svg%3E">
+
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Cinzel:wght@600;700&family=Plus+Jakarta+Sans:wght@500;600;700;800&display=swap" rel="stylesheet">
+
+  <link rel="stylesheet" href="css/world.css">
+</head>
+<body>
+
+  <!-- Loading Screen -->
+  <div id="loadingScreen">
+    <div class="loader-title">LOST WORLD</div>
+    <div class="loader-bar"><span></span></div>
+    <small style="color:rgba(246,242,230,0.65);">Generating prehistoric forests &amp; ecosystems…</small>
+  </div>
+
+  <!-- Live 3D Prehistoric World Canvas -->
+  <canvas id="worldCanvas" aria-label="Lost World 3D viewport"></canvas>
+
+  <!-- Back to Play Hub -->
+  <a href="../play/" class="site-back">← Games</a>
+
+  <!-- Notifications -->
+  <div id="toastBox" role="status" aria-live="polite"></div>
+
+  <!-- ================= MAIN MENU ================= -->
+  <section id="screen-menu" class="screen is-active" aria-label="Main Menu">
+    <div class="menu-header">
+      <h1 class="menu-title">LOST WORLD</h1>
+      <p class="menu-sub">AGE OF DINOSAURS</p>
+    </div>
+
+    <div class="menu-actions interactive">
+      <button type="button" class="btn btn-primary" id="btnNewGame" style="width:100%;">New Game</button>
+      <button type="button" class="btn" id="btnContinue" style="width:100%;">Continue</button>
+      <div class="menu-row">
+        <button type="button" class="btn" id="btnMenuSettings">Settings</button>
+        <button type="button" class="btn" id="btnAbout">About</button>
+      </div>
+      <p class="menu-hint">WASD move • Drag to look • Shift run • Space jump • C / Ctrl crouch • E inspect</p>
+    </div>
+  </section>
+
+  <!-- ================= MINIMAL GAMEPLAY HUD ================= -->
+  <section id="screen-hud" class="screen" aria-label="Exploration HUD">
+    <div class="hud-top">
+      <div class="hud-chips">
+        <span class="hud-compass" id="hudCompass" aria-label="Compass heading">N</span>
+        <span class="hud-chip" id="hudBiome">🏞️ River Valley</span>
+        <span class="hud-chip" id="hudTime">Morning</span>
+        <span class="hud-chip" id="hudWeather">☀️ Clear</span>
+      </div>
+
+      <div class="hud-chips interactive">
+        <span class="hud-chip" id="hudHealth" aria-label="Health">❤️❤️❤️</span>
+        <button type="button" class="hud-icon-btn" id="hudPowersBtn" title="Powers & Fast Travel (All Unlocked)">✨</button>
+        <button type="button" class="hud-icon-btn" id="hudPauseBtn" title="Pause">❚❚</button>
+      </div>
+    </div>
+
+    <div class="hud-bottom">
+      <div class="interact-prompt" id="interactPrompt">[E] Inspect</div>
+      <div class="stamina-bar" aria-label="Stamina"><span id="hudStaminaFill"></span></div>
+      <div class="hud-hint">WASD • Drag look • Shift run • Space jump • C / Ctrl crouch • E inspect • ✨ Powers &amp; Travel</div>
+    </div>
+  </section>
+
+  <!-- Mobile / Tablet Touch Controls -->
+  <div class="touch-controls" id="touchControls">
+    <div class="joy-zone" id="joyZone"><div class="joy-knob" id="joyKnob"></div></div>
+    <div class="touch-actions">
+      <button type="button" class="touch-action-btn" id="touchRun">RUN</button>
+      <button type="button" class="touch-action-btn" id="touchJump">JUMP</button>
+      <button type="button" class="touch-action-btn" id="touchCrouch">HIDE</button>
+      <button type="button" class="touch-action-btn" id="touchInteract">READ</button>
+    </div>
+  </div>
+
+  <!-- ================= PAUSE MENU ================= -->
+  <section id="screen-pause" class="screen modal-screen" aria-label="Pause Menu">
+    <div class="panel modal-card interactive">
+      <h2>Paused</h2>
+      <button type="button" class="btn btn-primary" id="pauseResumeBtn">Resume</button>
+      <button type="button" class="btn" id="pausePowersBtn">✨ Powers, Time &amp; Fast Travel</button>
+      <button type="button" class="btn" id="pauseSaveBtn">💾 Save Progress</button>
+      <button type="button" class="btn" id="pauseSettingsBtn">Settings</button>
+      <button type="button" class="btn" id="pauseMenuBtn">Main Menu</button>
+    </div>
+  </section>
+
+  <!-- ================= UNLOCKED POWERS, WEATHER & FAST TRAVEL ================= -->
+  <section id="screen-powers" class="screen modal-screen" aria-label="Powers, Weather and Fast Travel">
+    <div class="panel modal-card interactive">
+      <h2>Powers &amp; World</h2>
+      <small style="color:var(--muted);">Every ability, weather control, and landmark is unlocked from the start.</small>
+
+      <div class="section-sub">Optional Explorer Abilities</div>
+      <div class="chip-grid">
+        <button type="button" class="chip-btn" id="pwrSprint">⚡ Turbo Sprint</button>
+        <button type="button" class="chip-btn" id="pwrStealth">👻 Stealth Camo</button>
+        <button type="button" class="chip-btn is-on" id="pwrGlider">🍃 Leaf Glider</button>
+        <button type="button" class="chip-btn" id="pwrLantern">🏮 Camp Lantern</button>
+        <button type="button" class="chip-btn" id="pwrPhoto">📷 Wide Camera</button>
+      </div>
+
+      <div class="section-sub">Time of Day</div>
+      <div class="chip-grid">
+        <button type="button" class="chip-btn" data-time="0.28">🌅 Sunrise</button>
+        <button type="button" class="chip-btn" data-time="0.50">☀️ Daylight</button>
+        <button type="button" class="chip-btn" data-time="0.76">🌇 Sunset</button>
+        <button type="button" class="chip-btn" data-time="0.02">🌙 Moonlight</button>
+      </div>
+
+      <div class="section-sub">Weather</div>
+      <div class="chip-grid">
+        <button type="button" class="chip-btn" data-weather="clear">☀️ Clear</button>
+        <button type="button" class="chip-btn" data-weather="fog">🌫️ Fog</button>
+        <button type="button" class="chip-btn" data-weather="rain">🌧️ Rain</button>
+        <button type="button" class="chip-btn" data-weather="storm">⛈️ Thunderstorm</button>
+      </div>
+
+      <div class="section-sub">Fast Travel Landmarks</div>
+      <div class="chip-grid" id="landmarksList"></div>
+
+      <button type="button" class="btn btn-primary" id="powersBackBtn" style="margin-top:8px;">Return to World</button>
+    </div>
+  </section>
+
+  <!-- ================= SETTINGS ================= -->
+  <section id="screen-settings" class="screen modal-screen" aria-label="Settings">
+    <div class="panel modal-card interactive">
+      <h2>Settings</h2>
+      <div class="toggle-row">
+        <span>Environmental &amp; Dino 3D Audio</span>
+        <input type="checkbox" id="toggleAudio" checked>
+      </div>
+      <div class="toggle-row">
+        <span>Automatic Day / Night Cycle</span>
+        <input type="checkbox" id="toggleDayCycle" checked>
+      </div>
+      <div class="toggle-row">
+        <span>Graphics Quality</span>
+        <select id="selectQuality">
+          <option value="low">Low (Mobile Fast)</option>
+          <option value="medium" selected>Medium (Balanced)</option>
+          <option value="high">High (Dense Jungle)</option>
+        </select>
+      </div>
+      <button type="button" class="btn btn-primary" id="settingsBackBtn">Done</button>
+    </div>
+  </section>
+
+  <!-- ================= ABOUT ================= -->
+  <section id="screen-about" class="screen modal-screen" aria-label="About Lost World">
+    <div class="panel modal-card interactive">
+      <h2>About Lost World</h2>
+      <p style="font-size:0.9rem;line-height:1.6;color:var(--muted);">
+        Wander freely across a 900×900m prehistoric island with 7 biomes: Ancient Dense Forest, River Valley, Dark Swamp, Dinosaur Plains, Skyridge Mountains, Volcano Zone, and Hidden Valley Sanctuary. Observe 7 living dinosaur species — T-Rex, Velociraptor, Triceratops, Brachiosaurus, Stegosaurus, Parasaurolophus, and Ankylosaurus — hunting, grazing, sleeping, roaring, and roaming naturally.
+      </p>
+      <p style="font-size:0.84rem;color:var(--amber);">Zero paywalls, zero mandatory quests — every ability and landmark is unlocked right from the start.</p>
+      <button type="button" class="btn btn-primary" id="aboutBackBtn">Back</button>
+    </div>
+  </section>
+
+  <!-- ================= FIELD NOTE / DISCOVERY ================= -->
+  <section id="screen-note" class="screen modal-screen" aria-label="Field Note">
+    <div class="panel modal-card interactive">
+      <h2 id="noteTitle">Field Log</h2>
+      <p id="noteText" style="font-size:0.95rem;line-height:1.65;color:var(--muted);"></p>
+      <button type="button" class="btn btn-primary" id="noteCloseBtn">Continue Exploring</button>
+    </div>
+  </section>
+
+  <!-- ================= CAUGHT / RESPAWN ================= -->
+  <section id="screen-caught" class="screen modal-screen" aria-label="Respawn">
+    <div class="panel modal-card interactive">
+      <h2>Close Call!</h2>
+      <p id="caughtBy" style="color:var(--muted);">A dinosaur caught you.</p>
+      <button type="button" class="btn btn-primary" id="respawnBtn">Respawn at Emerald Lake</button>
+    </div>
+  </section>
+
+  <!-- Reuses locally vendored Three.js r147 -->
+  <script src="../cosmic-racer/vendor/three.min.js"></script>
+  <script src="js/terrain.js"></script>
+  <script src="js/worldBuilder.js"></script>
+  <script src="js/dinosaurs.js"></script>
+  <script src="js/audio.js"></script>
+  <script src="js/player.js"></script>
+  <script src="js/game.js"></script>
+</body>
+</html>
