@@ -220,6 +220,37 @@
           </p>
         </div>
 
+        <!-- Featured Animated Solar System Video Post -->
+        <article class="system-video-feature reveal" aria-label="Featured solar system animation video">
+          <div class="system-video-frame">
+            <video id="solarVideo" controls loop playsinline preload="metadata" poster="assets/systems/solar_system_poster.webp">
+              <source src="assets/systems/solar_system_tour.mp4" type="video/mp4">
+              Your browser does not support HTML5 video playback.
+            </video>
+          </div>
+          <div class="system-video-meta">
+            <div>
+              <div class="system-video-badges">
+                <span class="video-badge video-badge-accent">FEATURED REEL</span>
+                <span class="video-badge">00:15</span>
+                <span class="video-badge">1080p HD</span>
+                <span class="video-badge">FREE TO WATCH</span>
+              </div>
+              <h3 class="system-video-title">Solar System — <em>Eight Worlds in Orbit</em></h3>
+              <p class="system-video-desc">
+                A 15-second animated showcase featuring all eight planets orbiting our Sun with real NASA / Hubble / Cassini / Voyager 2 portraits, drifting asteroid belt dust, and shooting meteors.
+              </p>
+            </div>
+            <div class="system-video-actions">
+              <button type="button" class="btn-primary" id="solarVideoPlayBtn">
+                <span id="solarVideoPlayIcon" aria-hidden="true">▶</span>
+                <span id="solarVideoPlayLabel">Play Reel</span>
+              </button>
+              <a href="assets/systems/solar_system_tour.mp4" download="solar_system_tour.mp4" class="btn-ghost">Download MP4</a>
+            </div>
+          </div>
+        </article>
+
         <div class="systems-grid" id="systemsGrid"></div>
       </div>
     </section>

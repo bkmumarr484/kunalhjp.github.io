@@ -938,6 +938,29 @@
   sysModalPrevBtn.addEventListener('click', () => openSystemModal(sysModalIndex - 1));
   sysModalNextBtn.addEventListener('click', () => openSystemModal(sysModalIndex + 1));
 
+  // Featured Solar System Reel video toggle sync
+  const solarVideo = document.getElementById('solarVideo');
+  const solarVideoPlayBtn = document.getElementById('solarVideoPlayBtn');
+  const solarVideoPlayIcon = document.getElementById('solarVideoPlayIcon');
+  const solarVideoPlayLabel = document.getElementById('solarVideoPlayLabel');
+  if (solarVideo && solarVideoPlayBtn) {
+    const syncVideoBtn = () => {
+      const playing = !solarVideo.paused && !solarVideo.ended;
+      solarVideoPlayIcon.textContent = playing ? '❚❚' : '▶';
+      solarVideoPlayLabel.textContent = playing ? 'Pause Reel' : 'Play Reel';
+    };
+    solarVideoPlayBtn.addEventListener('click', () => {
+      if (solarVideo.paused) {
+        solarVideo.play().catch(() => {});
+      } else {
+        solarVideo.pause();
+      }
+    });
+    solarVideo.addEventListener('play', syncVideoBtn);
+    solarVideo.addEventListener('pause', syncVideoBtn);
+    solarVideo.addEventListener('ended', syncVideoBtn);
+  }
+
   /* --------------------------------------------------------------------------
      Interactive Orbiting Moons Engine (Hero & Planet Modal)
      -------------------------------------------------------------------------- */
