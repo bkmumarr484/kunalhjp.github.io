@@ -13,7 +13,7 @@
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@500;700&family=Plus+Jakarta+Sans:wght@500;600;700;800&display=swap" rel="stylesheet">
 
-  <link rel="stylesheet" href="css/game.css">
+  <link rel="stylesheet" href="css/game.css?v=2.2">
 </head>
 <body>
 
@@ -310,12 +310,12 @@
         </label>
       </div>
       <div class="field">
-        <label>Multiplayer Server URL (WebSocket `wss://...`)</label>
+        <label>Custom Server URL (Optional — leave blank for built-in online!)</label>
         <div class="row">
-          <input type="text" class="input" id="setServerUrl" placeholder="wss://your-server.onrender.com" style="flex:1;">
-          <button type="button" class="btn btn-teal btn-sm" id="btnConnectServer">Save &amp; Connect</button>
+          <input type="text" class="input" id="setServerUrl" placeholder="Leave empty for free built-in P2P rooms" style="flex:1;">
+          <button type="button" class="btn btn-teal btn-sm" id="btnConnectServer">Save</button>
         </div>
-        <small style="color:var(--muted);font-size:0.7rem;display:block;margin-top:4px;">Required only for online multiplayer across devices. See <code>hide-and-hunt/server/README.md</code>.</small>
+        <small style="color:var(--muted);font-size:0.7rem;display:block;margin-top:4px;">Online Rooms, Quick Match &amp; Voice work out of the box with no server needed! Only fill this if you self-hosted <code>hide-and-hunt/server/</code>.</small>
       </div>
       <button type="button" class="btn btn-primary" id="btnSaveSettings" style="width:100%;">Save Settings</button>
     </div>
@@ -379,14 +379,14 @@
   <!-- Vendor Three.js (bundled) + PeerJS (zero-server online rooms & WebRTC voice) -->
   <script src="../cosmic-racer/vendor/three.min.js"></script>
   <script src="https://unpkg.com/peerjs@1.5.4/dist/peerjs.min.js"></script>
-  <script src="js/config.js"></script>
-  <script src="js/textures.js"></script>
-  <script src="js/audio.js"></script>
-  <script src="js/props.js"></script>
-  <script src="js/character.js"></script>
-  <script src="js/maps.js"></script>
-  <script src="js/bots.js"></script>
-  <script src="js/network.js"></script>
-  <script src="js/game.js"></script>
+  <script src="js/config.js?v=2.2"></script>
+  <script src="js/textures.js?v=2.2"></script>
+  <script src="js/audio.js?v=2.2"></script>
+  <script src="js/props.js?v=2.2"></script>
+  <script src="js/character.js?v=2.2"></script>
+  <script src="js/maps.js?v=2.2"></script>
+  <script src="js/bots.js?v=2.2"></script>
+  <script src="js/network.js?v=2.2"></script>
+  <script src="js/game.js?v=2.2"></script>
 </body>
 </html>
