@@ -118,7 +118,7 @@
     .grid {
       margin-top: 40px;
       display: grid;
-      grid-template-columns: repeat(3, minmax(0, 1fr));
+      grid-template-columns: repeat(2, minmax(0, 1fr));
       gap: 22px;
     }
 
@@ -127,7 +127,7 @@
       display: flex;
       flex-direction: column;
       justify-content: space-between;
-      min-height: 390px;
+      min-height: 360px;
       border-radius: 26px;
       padding: 28px;
       text-decoration: none;
@@ -165,12 +165,30 @@
       border-color: rgba(255, 190, 120, 0.32);
     }
 
+    .card-share {
+      background:
+        radial-gradient(circle at 82% 18%, rgba(34, 211, 238, 0.28) 0%, transparent 42%),
+        radial-gradient(circle at 18% 82%, rgba(139, 92, 246, 0.32) 0%, transparent 52%),
+        linear-gradient(150deg, #09132b 0%, #070b1a 55%, #151033 100%);
+      border-color: rgba(76, 141, 255, 0.42);
+    }
+
     .card-badge-new {
       padding: 3px 8px;
       border-radius: 999px;
       background: rgba(255, 178, 92, 0.2);
       border: 1px solid rgba(255, 190, 120, 0.45);
       color: #ffd59e;
+      font-size: 0.6rem;
+      font-weight: 600;
+    }
+
+    .card-badge-share {
+      padding: 3px 8px;
+      border-radius: 999px;
+      background: rgba(34, 211, 238, 0.16);
+      border: 1px solid rgba(34, 211, 238, 0.48);
+      color: #8cecff;
       font-size: 0.6rem;
       font-weight: 600;
     }
@@ -290,11 +308,11 @@
   </header>
 
   <main>
-    <div class="kicker">Interactive 3D Playground • 4 Games</div>
-    <h1>Choose your <em>world.</em></h1>
-    <p class="lead">Real-time 3D experiences built to run directly in your browser — desktop and mobile ready, zero installs required.</p>
+    <div class="kicker">Interactive 3D Playground &amp; Tools • 4 Experiences</div>
+    <h1>Choose your <em>experience.</em></h1>
+    <p class="lead">Real-time 3D worlds and direct peer-to-peer tools built to run directly in your browser — desktop and mobile ready, zero installs required.</p>
 
-    <section class="grid" aria-label="Available 3D games">
+    <section class="grid" aria-label="Available experiences">
       <a href="../lost-world/vertical-slice.html" class="card card-dino">
         <div>
           <div class="card-top">
@@ -353,6 +371,26 @@
           </div>
         </div>
         <span class="card-cta">Play Hide &amp; Hunt →</span>
+      </a>
+
+      <a href="airbridge/" class="card card-share">
+        <div>
+          <div class="card-top">
+            <span>04 • Share (P2P Tool)</span>
+            <span class="card-badge-share">NEW • ZERO COMPRESSION</span>
+          </div>
+          <div class="card-icon" aria-hidden="true">⚡</div>
+          <h2>AIRBRIDGE</h2>
+          <div class="card-sub">Share — Your files. No boundaries.</div>
+          <p>Transfer photos, 4K videos, PDFs, ZIPs, and any file directly between iPhone, Android, Windows &amp; Mac at original quality using encrypted WebRTC DataChannels, QR codes &amp; SHA-256 verification.</p>
+          <div class="card-tags">
+            <span class="tag">iPhone ↔ Android</span>
+            <span class="tag">Original Quality</span>
+            <span class="tag">QR Pairing</span>
+            <span class="tag">SHA-256</span>
+          </div>
+        </div>
+        <span class="card-cta">Open Share (AIRBRIDGE) →</span>
       </a>
     </section>
   </main>
