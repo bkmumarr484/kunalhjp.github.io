@@ -1,0 +1,212 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+  <title>COSMIC RACER — Race Beyond the Stars | kunalhjp.in</title>
+  <meta name="description" content="Play COSMIC RACER, a cute, dreamy 3D space racing adventure with 5 unlockable spaceships, 5 galaxies, power-ups, and endless cosmic tracks.">
+  <meta name="theme-color" content="#2b1654">
+
+  <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='32' fill='%232b1654'/%3E%3Ctext x='50%25' y='56%25' font-size='36' text-anchor='middle' dominant-baseline='middle'%3E%F0%9F%9A%80%3C/text%3E%3C/svg%3E">
+
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Fredoka:wght@500;600;700&family=Nunito:wght@600;700;800&display=swap" rel="stylesheet">
+
+  <link rel="stylesheet" href="css/game.css">
+</head>
+<body>
+
+  <!-- Real-Time 3D WebGL Canvas -->
+  <canvas id="gameCanvas" aria-label="Cosmic Racer 3D game viewport"></canvas>
+
+  <!-- Floating 3D Score Popups & Achievement Toasts -->
+  <div id="popupsLayer" aria-hidden="true"></div>
+  <div id="toastContainer" role="status" aria-live="polite"></div>
+
+  <!-- Back to main site -->
+  <a href="../" class="site-back-link" aria-label="Back to kunalhjp.in">← kunalhjp.in</a>
+
+  <!-- ================= MAIN MENU ================= -->
+  <section id="screenMenu" class="screen is-active" aria-label="Main Menu">
+    <div class="menu-top-stats interactive">
+      <div class="stat-chip">🏆 <span id="menuBestScore">0</span></div>
+      <div class="stat-chip">💎 <span id="menuCrystals">20</span></div>
+    </div>
+
+    <div class="menu-hero">
+      <h1 class="game-logo">COSMIC<br>RACER</h1>
+      <p class="game-subtitle">Race Beyond the Stars</p>
+    </div>
+
+    <div class="menu-bottom interactive">
+      <button type="button" class="btn btn-play" id="btnPlay">▶ PLAY</button>
+
+      <div class="menu-secondary-row">
+        <button type="button" class="btn btn-glass" id="btnGarage">🚀 Garage</button>
+        <button type="button" class="btn btn-glass" id="btnGalaxies">🪐 Galaxies</button>
+        <button type="button" class="btn btn-glass" id="btnSettings">⚙️ Settings</button>
+      </div>
+
+      <div class="daily-pill" id="dailyText">🎯 Loading daily challenge...</div>
+      <p class="controls-hint">A / D or ← / → to steer • SPACE to boost • P to pause</p>
+    </div>
+  </section>
+
+  <!-- ================= SPACESHIP GARAGE ================= -->
+  <section id="screenGarage" class="screen overlay-split" aria-label="Spaceship Garage">
+    <div class="split-header interactive">
+      <button type="button" class="btn btn-glass" id="garageBackBtn">← Back</button>
+      <h2 class="split-title">Spaceship Garage</h2>
+      <div class="stat-chip">💎 <span id="garageCrystals">20</span></div>
+    </div>
+
+    <div class="split-body">
+      <div class="select-list glass-panel interactive" id="garageList"></div>
+
+      <div class="detail-card glass-panel interactive">
+        <h3 id="garageShipName">Pink Starship</h3>
+        <p id="garageShipDesc"></p>
+
+        <div class="stat-row"><span>Speed</span><div class="stat-bar"><span id="statSpeed"></span></div></div>
+        <div class="stat-row"><span>Handling</span><div class="stat-bar"><span id="statHandle"></span></div></div>
+        <div class="stat-row"><span>Boost</span><div class="stat-bar"><span id="statBoost"></span></div></div>
+
+        <button type="button" class="btn btn-play" id="garageActionBtn" style="padding:12px 24px;font-size:1rem;">Equipped ✓</button>
+      </div>
+    </div>
+  </section>
+
+  <!-- ================= GALAXY SELECTION ================= -->
+  <section id="screenGalaxies" class="screen overlay-split" aria-label="Galaxy Selection">
+    <div class="split-header interactive">
+      <button type="button" class="btn btn-glass" id="galaxyBackBtn">← Back</button>
+      <h2 class="split-title">Select Galaxy</h2>
+      <div style="width:88px;"></div>
+    </div>
+
+    <div class="split-body">
+      <div class="select-list glass-panel interactive" id="galaxyList"></div>
+
+      <div class="detail-card glass-panel interactive">
+        <h3 id="galaxyName">Candy Galaxy</h3>
+        <p id="galaxySub">Pink & Lavender Clouds</p>
+        <button type="button" class="btn btn-play" id="galaxyActionBtn" style="padding:12px 24px;font-size:1rem;">Selected ✓</button>
+      </div>
+    </div>
+  </section>
+
+  <!-- ================= SETTINGS & BADGES ================= -->
+  <section id="screenSettings" class="screen center-screen" aria-label="Settings and Achievements">
+    <div class="modal-card glass-panel interactive">
+      <h2>Settings</h2>
+
+      <div class="toggle-row">
+        <span>🎵 Music</span>
+        <label class="switch">
+          <input type="checkbox" id="toggleMusic" checked>
+          <span class="slider"></span>
+        </label>
+      </div>
+
+      <div class="toggle-row">
+        <span>🔊 Sound Effects</span>
+        <label class="switch">
+          <input type="checkbox" id="toggleSfx" checked>
+          <span class="slider"></span>
+        </label>
+      </div>
+
+      <div style="text-align:left;font-weight:800;font-size:0.84rem;color:rgba(255,244,255,0.85);">Achievement Badges</div>
+      <div class="badges-grid" id="badgesGrid"></div>
+
+      <div style="display:flex;gap:10px;justify-content:center;flex-wrap:wrap;margin-top:4px;">
+        <button type="button" class="btn btn-glass" id="settingsBackBtn">← Back</button>
+        <button type="button" class="btn btn-danger" id="btnResetProgress" style="padding:12px 18px;font-size:0.88rem;">Reset Save</button>
+      </div>
+    </div>
+  </section>
+
+  <!-- ================= GAMEPLAY HUD ================= -->
+  <section id="screenHud" class="screen" aria-label="Gameplay HUD">
+    <div>
+      <div class="hud-top">
+        <div class="hud-cluster">
+          <div class="hud-pill">⭐ <span id="hudScore">0</span> <span class="hud-combo" id="hudCombo"></span></div>
+          <div class="hud-pill">💎 <span id="hudCrystals">0</span></div>
+          <div class="hud-pill" aria-label="Speed"><span id="hudSpeed">120</span> <small style="font-size:0.7rem;opacity:0.75;">KM/S</small></div>
+        </div>
+
+        <div class="hud-cluster interactive">
+          <div class="hud-pill">
+            <div class="hearts" id="hudLives" aria-label="Lives">
+              <span class="heart">❤️</span>
+              <span class="heart">❤️</span>
+              <span class="heart">❤️</span>
+            </div>
+          </div>
+          <button type="button" class="hud-pause-btn" id="hudPauseBtn" aria-label="Pause game">❚❚</button>
+        </div>
+      </div>
+
+      <div class="hud-power-chips">
+        <span class="power-chip" id="chipShield">🛡️ SHIELD</span>
+        <span class="power-chip" id="chipMagnet">🧲 MAGNET</span>
+        <span class="power-chip" id="chipSlow">⏳ SLOW-MO</span>
+      </div>
+    </div>
+
+    <div class="hud-bottom interactive">
+      <div class="boost-meter-wrap">
+        <span style="font-size:0.85rem;">⚡</span>
+        <div class="boost-track"><div class="boost-fill" id="hudBoostFill"></div></div>
+        <button type="button" class="boost-desk-btn is-ready" id="hudBoostBtn">BOOST</button>
+      </div>
+    </div>
+  </section>
+
+  <!-- Mobile / Tablet Touch Controls -->
+  <div class="touch-controls" id="touchControls" aria-label="Touch Controls">
+    <div class="touch-steer">
+      <button type="button" class="touch-btn" id="touchLeft" aria-label="Move Left">◀</button>
+      <button type="button" class="touch-btn" id="touchRight" aria-label="Move Right">▶</button>
+    </div>
+    <button type="button" class="touch-btn touch-boost-btn" id="touchBoost" aria-label="Activate Boost">⚡ BOOST</button>
+  </div>
+
+  <!-- ================= PAUSE SCREEN ================= -->
+  <section id="screenPause" class="screen center-screen" aria-label="Paused">
+    <div class="modal-card glass-panel interactive">
+      <h2>Paused ⏸️</h2>
+      <button type="button" class="btn btn-play" id="pauseResumeBtn">▶ Resume</button>
+      <button type="button" class="btn btn-glass" id="pauseRestartBtn">↻ Restart</button>
+      <button type="button" class="btn btn-glass" id="pauseSettingsBtn">⚙️ Settings</button>
+      <button type="button" class="btn btn-glass" id="pauseMenuBtn">🏠 Main Menu</button>
+    </div>
+  </section>
+
+  <!-- ================= GAME OVER SCREEN ================= -->
+  <section id="screenGameOver" class="screen center-screen" aria-label="Game Over">
+    <div class="modal-card glass-panel interactive">
+      <h2>Race Over! ✨</h2>
+      <div class="new-best-badge hidden" id="goNewBestBadge">👑 NEW BEST SCORE!</div>
+
+      <div class="go-stats">
+        <div class="go-stat"><small>Score</small><strong id="goScore">0</strong></div>
+        <div class="go-stat"><small>Crystals</small><strong id="goCrystals">+0</strong></div>
+        <div class="go-stat"><small>Best</small><strong id="goBest">0</strong></div>
+      </div>
+
+      <button type="button" class="btn btn-play" id="goRetryBtn">↻ Retry</button>
+      <button type="button" class="btn btn-glass" id="goMenuBtn">🏠 Main Menu</button>
+    </div>
+  </section>
+
+  <!-- Vendored Three.js (zero external CDN risk) -->
+  <script src="vendor/three.min.js"></script>
+  <script src="js/data.js"></script>
+  <script src="js/audio.js"></script>
+  <script src="js/ships.js"></script>
+  <script src="js/game.js"></script>
+</body>
+</html>
