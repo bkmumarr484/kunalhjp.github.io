@@ -1,0 +1,388 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+  <title>HIDE &amp; HUNT — 3D Multiplayer Prop Hunt | kunalhjp.in</title>
+  <meta name="description" content="Transform into detailed 3D household objects across 5 vibrant maps or hunt disguised players as a Seeker. Solo AI Practice, Private Rooms & WebRTC Voice Chat.">
+  <meta name="theme-color" content="#0b111a">
+
+  <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='32' fill='%23102a36'/%3E%3Ctext x='50%25' y='55%25' font-size='34' text-anchor='middle' dominant-baseline='middle'%3E%F0%9F%9B%8B%EF%B8%8F%3C/text%3E%3C/svg%3E">
+
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@500;700&family=Plus+Jakarta+Sans:wght@500;600;700;800&display=swap" rel="stylesheet">
+
+  <link rel="stylesheet" href="css/game.css">
+</head>
+<body>
+
+  <!-- Loading Screen -->
+  <div id="loadingScreen">
+    <div class="loader-title">HIDE &amp; HUNT</div>
+    <div class="loader-bar"><span></span></div>
+    <small id="loaderText" style="color:rgba(241,245,249,0.72);font-weight:600;">Building PBR worlds &amp; furniture…</small>
+  </div>
+
+  <!-- Live 3D Viewport -->
+  <canvas id="gameCanvas" aria-label="Hide and Hunt 3D viewport"></canvas>
+
+  <!-- Global Top Chrome -->
+  <a href="../play/" class="site-back">← Games</a>
+  <button type="button" class="server-pill" id="btnServerPill" title="Configure multiplayer server">
+    <span class="server-dot" id="serverDot"></span>
+    <span id="serverLabel">Solo Ready</span>
+  </button>
+
+  <div id="toastBox" role="status" aria-live="polite"></div>
+
+  <!-- ================= MAIN MENU ================= -->
+  <section id="screen-menu" class="screen active" aria-label="Main Menu">
+    <div class="menu-shell interactive">
+      <div class="menu-kicker">3D Prop Hunt • Original Edition</div>
+      <h1 class="menu-title">HIDE &amp; <span>HUNT</span></h1>
+      <p class="menu-sub">Transform into real 3D furniture across 5 sunlit worlds, or gear up as a Seeker and uncover every clever disguise. Solo AI, private friend rooms &amp; live WebRTC voice chat.</p>
+
+      <div class="map-strip" id="menuMapStrip" aria-label="Preview maps"></div>
+
+      <div class="menu-buttons">
+        <button type="button" class="btn btn-primary full" id="btnSoloOpen">🎯 Solo Practice (vs Smart AI)</button>
+        <button type="button" class="btn btn-teal" id="btnCreateRoom">➕ Create Room</button>
+        <button type="button" class="btn" id="btnJoinOpen">🔑 Join Room</button>
+        <button type="button" class="btn full" id="btnQuickMatch">🌐 Public Quick Match</button>
+        <button type="button" class="btn btn-sm" id="btnSettingsOpen">⚙️ Settings</button>
+        <button type="button" class="btn btn-sm" id="btnHowOpen">❓ How to Play</button>
+        <button type="button" class="btn btn-sm full" id="btnAboutOpen">ℹ️ About &amp; Server Info</button>
+      </div>
+    </div>
+  </section>
+
+  <!-- ================= MULTIPLAYER LOBBY ================= -->
+  <section id="screen-lobby" class="screen" aria-label="Multiplayer Lobby">
+    <div class="panel panel-wide interactive">
+      <div class="panel-head">
+        <div>
+          <small style="color:var(--amber);font-weight:700;letter-spacing:0.12em;">MULTIPLAYER ROOM</small>
+          <h2 id="lobbyMapName">Luxury Modern House</h2>
+        </div>
+        <div class="row">
+          <div class="room-code-box" id="lobbyCode">------</div>
+          <button type="button" class="btn btn-sm" id="btnCopyInvite">📋 Copy Invite</button>
+          <button type="button" class="btn btn-danger btn-sm" id="btnLeaveRoom">Leave</button>
+        </div>
+      </div>
+
+      <div class="grid-2">
+        <div>
+          <div class="row" style="justify-content:space-between;margin-bottom:8px;">
+            <strong style="font-size:0.86rem;">Players (<span id="lobbyCount">0</span>/10)</strong>
+            <div class="row">
+              <button type="button" class="btn btn-sm" id="btnTeamHider">Join Hiders</button>
+              <button type="button" class="btn btn-sm" id="btnTeamSeeker">Join Seekers</button>
+            </div>
+          </div>
+          <div class="player-list" id="lobbyPlayers"></div>
+          <div class="row" style="margin-top:12px;">
+            <button type="button" class="btn btn-teal" id="btnReadyToggle">✅ Ready</button>
+            <button type="button" class="btn btn-sm" id="btnLobbyMic">🎤 Enable Voice</button>
+          </div>
+        </div>
+
+        <div>
+          <div class="field">
+            <label>Map (Host)</label>
+            <select id="lobbyMapSelect"></select>
+          </div>
+          <div class="grid-2">
+            <div class="field">
+              <label>Hunt Duration</label>
+              <select id="lobbyDuration">
+                <option value="180">3 min</option>
+                <option value="210" selected>3.5 min</option>
+                <option value="240">4 min</option>
+                <option value="300">5 min</option>
+              </select>
+            </div>
+            <div class="field">
+              <label>Voice Mode</label>
+              <select id="lobbyVoiceMode">
+                <option value="proximity">Proximity Voice</option>
+                <option value="team">Team Voice</option>
+                <option value="all">All Players</option>
+              </select>
+            </div>
+          </div>
+          <div class="row" style="margin-top:10px;">
+            <button type="button" class="btn btn-sm" id="btnAutoBalance">⚖️ Auto Balance</button>
+            <button type="button" class="btn btn-primary" id="btnStartMatch" style="flex:1;">🚀 Start Match</button>
+          </div>
+          <p id="lobbyNote" style="margin-top:10px;font-size:0.74rem;color:var(--muted);">Share the room code or invite link so friends can join from any device.</p>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ================= IN-GAME HUD ================= -->
+  <div id="hud" aria-label="Game HUD">
+    <div class="hud-top">
+      <div>
+        <div class="hud-phase" id="hudPhase">PREP</div>
+      </div>
+      <div class="hud-timer" id="hudTimer">0:30</div>
+      <div class="hud-count" style="color:#5eead4;">🛋️ <span id="hudHiders">0</span></div>
+      <div class="hud-count" style="color:#fcd34d;">🔫 <span id="hudSeekers">0</span></div>
+    </div>
+    <div class="hud-room" id="hudRoom">Living Room</div>
+
+    <div class="hud-right-top">
+      <button type="button" class="hud-chip" id="hudMicBtn" title="Mute / Unmute Mic (V for PTT)">🎤 Mic Off</button>
+      <button type="button" class="hud-chip" id="hudCamBtn" title="Toggle First/Third Person (C)">🎥 TPS</button>
+      <button type="button" class="hud-chip" id="hudPauseBtn" title="Pause / Menu (Esc)">⏸ Menu</button>
+    </div>
+
+    <div id="crosshair"></div>
+    <div id="targetPrompt">Press [E] to become Chair</div>
+    <div id="pointerHint">Click viewport to lock mouse look • [Esc] Pause</div>
+
+    <div class="hud-bottom">
+      <div class="hud-stat">
+        <small id="hudRoleLabel">HIDER</small>
+        <strong id="hudMainStat">100 HP</strong>
+        <div class="hp-bar"><span id="hudHpFill" style="width:100%;"></span></div>
+      </div>
+      <div class="hud-abilities" id="hudAbilities"></div>
+    </div>
+  </div>
+
+  <!-- Seeker Prep Blind Overlay -->
+  <div id="prepOverlay">
+    <small style="color:var(--amber);letter-spacing:0.16em;font-weight:800;">SEEKER STANDBY</small>
+    <h2 style="font-size:2rem;">Hiders are blending in…</h2>
+    <div class="big-num" id="prepNum">30</div>
+    <p style="color:var(--muted);max-width:340px;">Listen closely. Memorize every room. When the timer hits zero, the hunt begins!</p>
+  </div>
+
+  <!-- Mobile Controls -->
+  <div id="mobileControls">
+    <div class="joy-base" id="joyBase"><div class="joy-knob" id="joyKnob"></div></div>
+    <div class="touch-btns">
+      <button type="button" class="t-btn" id="tBtnAction">🔄<br>PROP</button>
+      <button type="button" class="t-btn" id="tBtnLock">🔒<br>LOCK</button>
+      <button type="button" class="t-btn" id="tBtnJump">⬆<br>JUMP</button>
+      <button type="button" class="t-btn shoot" id="tBtnMain">🎯<br>USE</button>
+    </div>
+  </div>
+
+  <div id="fpsBadge"></div>
+
+  <!-- ================= MODALS ================= -->
+
+  <!-- Solo Setup Modal -->
+  <div class="modal-backdrop" id="modalSolo">
+    <div class="panel panel-wide">
+      <div class="panel-head">
+        <h2>Solo Practice vs AI Bots</h2>
+        <button type="button" class="icon-close" data-close="modalSolo">✕</button>
+      </div>
+      <div class="field">
+        <label>Choose Your Map</label>
+        <div class="map-cards" id="soloMapCards"></div>
+      </div>
+      <div class="grid-3">
+        <div class="field">
+          <label>Your Role</label>
+          <select id="soloRole">
+            <option value="hider">🛋️ Hider (Transform &amp; Hide)</option>
+            <option value="seeker">🔫 Seeker (Hunt &amp; Tag)</option>
+          </select>
+        </div>
+        <div class="field">
+          <label>AI Opponents</label>
+          <select id="soloBotCount">
+            <option value="3">3 Bots</option>
+            <option value="5" selected>5 Bots</option>
+            <option value="7">7 Bots</option>
+            <option value="9">9 Bots</option>
+          </select>
+        </div>
+        <div class="field">
+          <label>Hunt Duration</label>
+          <select id="soloDuration">
+            <option value="120">2 min</option>
+            <option value="180" selected>3 min</option>
+            <option value="240">4 min</option>
+            <option value="300">5 min</option>
+          </select>
+        </div>
+      </div>
+      <button type="button" class="btn btn-primary" id="btnStartSolo" style="width:100%;margin-top:8px;">Start Practice Match →</button>
+    </div>
+  </div>
+
+  <!-- Join Room Modal -->
+  <div class="modal-backdrop" id="modalJoin">
+    <div class="panel">
+      <div class="panel-head">
+        <h2>Join Private Room</h2>
+        <button type="button" class="icon-close" data-close="modalJoin">✕</button>
+      </div>
+      <div class="field">
+        <label>6-Character Room Code</label>
+        <input type="text" class="input" id="joinCodeInput" maxlength="6" placeholder="e.g. K7M9P2" style="text-transform:uppercase;font-family:'JetBrains Mono',monospace;letter-spacing:0.2em;text-align:center;font-size:1.3rem;">
+      </div>
+      <button type="button" class="btn btn-teal" id="btnJoinConfirm" style="width:100%;">Join Room →</button>
+    </div>
+  </div>
+
+  <!-- Prop Selection Menu -->
+  <div class="modal-backdrop" id="modalProps">
+    <div class="panel panel-wide">
+      <div class="panel-head">
+        <h2>Choose Your Disguise (32 Props)</h2>
+        <button type="button" class="icon-close" data-close="modalProps">✕</button>
+      </div>
+      <div class="prop-cats" id="propCats"></div>
+      <div class="prop-grid" id="propGrid"></div>
+    </div>
+  </div>
+
+  <!-- Settings Modal -->
+  <div class="modal-backdrop" id="modalSettings">
+    <div class="panel">
+      <div class="panel-head">
+        <h2>Settings &amp; Server</h2>
+        <button type="button" class="icon-close" data-close="modalSettings">✕</button>
+      </div>
+      <div class="grid-2">
+        <div class="field">
+          <label>Display Name</label>
+          <input type="text" class="input" id="setPlayerName" maxlength="16" placeholder="Your name">
+        </div>
+        <div class="field">
+          <label>Graphics Quality</label>
+          <select id="setGraphics">
+            <option value="low">Low (Max FPS)</option>
+            <option value="medium">Medium (Balanced)</option>
+            <option value="high">High (Best Shadows &amp; PBR)</option>
+          </select>
+        </div>
+      </div>
+      <div class="field">
+        <label>Avatar Color</label>
+        <div class="avatar-dots" id="avatarDots"></div>
+      </div>
+      <div class="grid-2">
+        <div class="field">
+          <label>Mouse Sensitivity <span id="lblSens">1.0</span></label>
+          <input type="range" id="setSens" min="0.4" max="2.4" step="0.1" style="width:100%;">
+        </div>
+        <div class="field">
+          <label>Default Camera</label>
+          <select id="setCamMode">
+            <option value="tps">Third-Person (TPS)</option>
+            <option value="fps">First-Person (FPS)</option>
+          </select>
+        </div>
+      </div>
+      <div class="grid-3">
+        <div class="field">
+          <label>Music <span id="lblMusic">35%</span></label>
+          <input type="range" id="setMusic" min="0" max="1" step="0.05" style="width:100%;">
+        </div>
+        <div class="field">
+          <label>SFX <span id="lblSfx">72%</span></label>
+          <input type="range" id="setSfx" min="0" max="1" step="0.05" style="width:100%;">
+        </div>
+        <div class="field">
+          <label>Voice <span id="lblVoice">85%</span></label>
+          <input type="range" id="setVoice" min="0" max="1" step="0.05" style="width:100%;">
+        </div>
+      </div>
+      <div class="row" style="margin-bottom:14px;">
+        <label style="display:flex;align-items:center;gap:6px;font-size:0.82rem;cursor:pointer;">
+          <input type="checkbox" id="setMuteAll"> Mute All Audio
+        </label>
+        <label style="display:flex;align-items:center;gap:6px;font-size:0.82rem;cursor:pointer;">
+          <input type="checkbox" id="setPTT"> Push-to-Talk (Hold V)
+        </label>
+      </div>
+      <div class="field">
+        <label>Multiplayer Server URL (WebSocket `wss://...`)</label>
+        <div class="row">
+          <input type="text" class="input" id="setServerUrl" placeholder="wss://your-server.onrender.com" style="flex:1;">
+          <button type="button" class="btn btn-teal btn-sm" id="btnConnectServer">Save &amp; Connect</button>
+        </div>
+        <small style="color:var(--muted);font-size:0.7rem;display:block;margin-top:4px;">Required only for online multiplayer across devices. See <code>hide-and-hunt/server/README.md</code>.</small>
+      </div>
+      <button type="button" class="btn btn-primary" id="btnSaveSettings" style="width:100%;">Save Settings</button>
+    </div>
+  </div>
+
+  <!-- How to Play Modal -->
+  <div class="modal-backdrop" id="modalHow">
+    <div class="panel">
+      <div class="panel-head">
+        <h2>How to Play</h2>
+        <button type="button" class="icon-close" data-close="modalHow">✕</button>
+      </div>
+      <div style="font-size:0.88rem;line-height:1.62;color:rgba(241,245,249,0.88);display:flex;flex-direction:column;gap:10px;">
+        <p><strong>🛋️ As a Hider:</strong> During the 30-second prep phase, explore the map and disguise yourself! Look directly at any object and press <b>E</b> to copy it, or press <b>B / Tab</b> to pick from all 32 props. Press <b>F</b> to lock your rotation, <b>Q</b> to rotate, <b>G</b> to drop a decoy copy, <b>T</b> to whistle-taunt for bonus style points, and <b>R</b> to return to human form.</p>
+        <p><strong>🔫 As a Seeker:</strong> Wait out the prep countdown, then hunt down suspicious props! Left-click to shoot your Pulse Blaster (<b>R</b> to reload). Shooting ordinary props costs energy/HP — hitting a disguised Hider eliminates them instantly! Press <b>Q</b> for a Pulse Scanner wave.</p>
+        <p><strong>Controls:</strong> <b>WASD</b> Move • <b>Shift</b> Sprint • <b>Ctrl</b> Crouch • <b>Space</b> Jump • <b>C</b> FPS/TPS Camera • <b>V</b> Push-to-Talk • <b>Esc</b> Pause.</p>
+        <p><strong>Online Multiplayer &amp; Voice:</strong> Create a private room and share the invite link. Enable Mic in the lobby or HUD for real WebRTC voice chat (Proximity, Team, or All Players).</p>
+      </div>
+    </div>
+  </div>
+
+  <!-- About Modal -->
+  <div class="modal-backdrop" id="modalAbout">
+    <div class="panel">
+      <div class="panel-head">
+        <h2>About HIDE &amp; HUNT</h2>
+        <button type="button" class="icon-close" data-close="modalAbout">✕</button>
+      </div>
+      <div style="font-size:0.88rem;line-height:1.62;color:var(--muted);display:flex;flex-direction:column;gap:10px;">
+        <p><strong style="color:#fff;">HIDE &amp; HUNT</strong> is an original 3D multiplayer Prop Hunt experience crafted for <strong style="color:#fde68a;">kunalhjp.in</strong> using Three.js WebGL, procedural PBR textures, beveled multi-part furniture, articulated human rigs, original Web Audio music/SFX, and real-time WebSocket + WebRTC voice networking.</p>
+        <p>The frontend runs statically on GitHub Pages with 100% playable Solo AI Practice out of the box. For live cross-device rooms and voice chat, deploy the included Node.js backend located in <code>hide-and-hunt/server/</code> (free tier supported on Render, Railway, or Cloud Run) and paste its <code>wss://</code> URL into Settings.</p>
+      </div>
+    </div>
+  </div>
+
+  <!-- Pause Modal -->
+  <div class="modal-backdrop" id="modalPause">
+    <div class="panel" style="max-width:380px;text-align:center;">
+      <h2 style="margin-bottom:14px;">Paused</h2>
+      <div style="display:flex;flex-direction:column;gap:10px;">
+        <button type="button" class="btn btn-primary" id="btnResume">Resume Match</button>
+        <button type="button" class="btn" id="btnPauseSettings">Settings</button>
+        <button type="button" class="btn btn-danger" id="btnQuitToMenu">Quit to Menu</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Round End Scoreboard Modal -->
+  <div class="modal-backdrop" id="modalRoundEnd">
+    <div class="panel" style="text-align:center;">
+      <small id="endRoundLabel" style="color:var(--amber);font-weight:800;letter-spacing:0.14em;">ROUND COMPLETE</small>
+      <h2 id="endWinnerTitle" style="font-size:2rem;margin:6px 0 14px;">Hiders Win!</h2>
+      <div class="player-list" id="endScoreboard" style="text-align:left;margin-bottom:16px;"></div>
+      <div class="row" style="justify-content:center;">
+        <button type="button" class="btn btn-primary" id="btnNextRound">Next Round →</button>
+        <button type="button" class="btn" id="btnEndMenu">Main Menu</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Vendor Three.js (already bundled in repository — zero external CDN dependency) -->
+  <script src="../cosmic-racer/vendor/three.min.js"></script>
+  <script src="js/config.js"></script>
+  <script src="js/textures.js"></script>
+  <script src="js/audio.js"></script>
+  <script src="js/props.js"></script>
+  <script src="js/character.js"></script>
+  <script src="js/maps.js"></script>
+  <script src="js/bots.js"></script>
+  <script src="js/network.js"></script>
+  <script src="js/game.js"></script>
+</body>
+</html>
