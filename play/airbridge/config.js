@@ -10,7 +10,7 @@ window.AIRBRIDGE_CONFIG = {
   // Automatically uses local signaling server during local development
   SIGNALING_WS_URL: (
     location.hostname === 'localhost' || location.hostname === '127.0.0.1'
-  ) ? 'ws://localhost:8787' : '',
+  ) ? 'ws://localhost:8787' : 'wss://airbridge-signaling-x267.onrender.com',
 
   // Public STUN servers (server may append authenticated TURN relays via env vars)
   DEFAULT_ICE_SERVERS: [
