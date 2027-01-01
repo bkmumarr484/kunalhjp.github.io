@@ -118,23 +118,30 @@
     .grid {
       margin-top: 40px;
       display: grid;
-      grid-template-columns: repeat(2, minmax(0, 1fr));
-      gap: 22px;
+      grid-template-columns: repeat(6, minmax(0, 1fr));
+      gap: 20px;
     }
 
     .card {
+      grid-column: span 2;
       position: relative;
       display: flex;
       flex-direction: column;
       justify-content: space-between;
       min-height: 360px;
       border-radius: 26px;
-      padding: 28px;
+      padding: 26px;
       text-decoration: none;
       color: var(--text);
       border: 1px solid var(--line);
       overflow: hidden;
       transition: transform 0.45s cubic-bezier(0.16, 1, 0.3, 1), border-color 0.3s ease, box-shadow 0.4s ease;
+    }
+
+    .card-share,
+    .card-call {
+      grid-column: span 3;
+      min-height: 310px;
     }
 
     .card:hover {
@@ -171,6 +178,24 @@
         radial-gradient(circle at 18% 82%, rgba(139, 92, 246, 0.32) 0%, transparent 52%),
         linear-gradient(150deg, #09132b 0%, #070b1a 55%, #151033 100%);
       border-color: rgba(76, 141, 255, 0.42);
+    }
+
+    .card-call {
+      background:
+        radial-gradient(circle at 84% 18%, rgba(16, 185, 129, 0.3) 0%, transparent 44%),
+        radial-gradient(circle at 16% 82%, rgba(34, 211, 238, 0.26) 0%, transparent 52%),
+        linear-gradient(150deg, #071e1b 0%, #081520 55%, #0d1629 100%);
+      border-color: rgba(52, 211, 153, 0.42);
+    }
+
+    .card-badge-call {
+      padding: 3px 8px;
+      border-radius: 999px;
+      background: rgba(16, 185, 129, 0.18);
+      border: 1px solid rgba(52, 211, 153, 0.48);
+      color: #6ee7b7;
+      font-size: 0.6rem;
+      font-weight: 600;
     }
 
     .card-badge-new {
@@ -288,6 +313,9 @@
       .grid {
         grid-template-columns: repeat(2, minmax(0, 1fr));
       }
+      .card, .card-share, .card-call {
+        grid-column: span 1;
+      }
     }
 
     @media (max-width: 680px) {
@@ -308,7 +336,7 @@
   </header>
 
   <main>
-    <div class="kicker">Interactive 3D Playground &amp; Tools • 4 Experiences</div>
+    <div class="kicker">Interactive 3D Playground &amp; Tools • 5 Experiences</div>
     <h1>Choose your <em>experience.</em></h1>
     <p class="lead">Real-time 3D worlds and direct peer-to-peer tools built to run directly in your browser — desktop and mobile ready, zero installs required.</p>
 
@@ -391,6 +419,26 @@
           </div>
         </div>
         <span class="card-cta">Open Share (AIRBRIDGE) →</span>
+      </a>
+
+      <a href="video-call/" class="card card-call">
+        <div>
+          <div class="card-top">
+            <span>05 • Live Video Call (P2P)</span>
+            <span class="card-badge-call">NEW • HD + VOICE</span>
+          </div>
+          <div class="card-icon" aria-hidden="true">📹</div>
+          <h2>PULSE CALL</h2>
+          <div class="card-sub">Face-to-face. One code.</div>
+          <p>Create a 6-character code, share it with a friend, and connect instantly for smooth encrypted HD video &amp; echo-free voice calling right in the browser — with camera flip, screen share &amp; quick chat.</p>
+          <div class="card-tags">
+            <span class="tag">6-Char Code</span>
+            <span class="tag">HD Video + Voice</span>
+            <span class="tag">Camera Flip</span>
+            <span class="tag">No Install</span>
+          </div>
+        </div>
+        <span class="card-cta">Start Video Call →</span>
       </a>
     </section>
   </main>

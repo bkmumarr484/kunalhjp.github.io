@@ -1,0 +1,224 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover">
+  <title>Pulse Call — Live Video &amp; Voice Call | kunalhjp.in</title>
+  <meta name="description" content="Instant 1-on-1 encrypted WebRTC video and voice call right in your browser. Share a 6-character code and connect smoothly on mobile or desktop — zero installs required.">
+  <meta name="theme-color" content="#040812">
+
+  <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='32' fill='%2307151f'/%3E%3Ccircle cx='32' cy='32' r='18' fill='none' stroke='%2310b981' stroke-width='3'/%3E%3Ctext x='50%25' y='55%25' font-size='26' text-anchor='middle' dominant-baseline='middle'%3E%F0%9F%93%B9%3C/text%3E%3C/svg%3E">
+
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Instrument+Serif:ital@0;1&family=JetBrains+Mono:wght@500;700&family=Space+Grotesk:wght@400;500;600;700&display=swap" rel="stylesheet">
+
+  <link rel="stylesheet" href="styles.css?v=1.0">
+</head>
+<body>
+
+  <div id="toastBox" role="status" aria-live="polite"></div>
+
+  <!-- ================= LOBBY / PRE-CALL SCREEN ================= -->
+  <div id="lobbyView" class="lobby-view active">
+    <header class="topbar">
+      <a href="../" class="brand">
+        <span class="brand-dot"></span>
+        <span>PULSE CALL</span>
+      </a>
+      <a href="../" class="back-btn">← Play Hub</a>
+    </header>
+
+    <main class="lobby-main">
+      <!-- Left: Hero & Create / Join Controls -->
+      <section class="lobby-panel">
+        <div class="kicker">Encrypted WebRTC • Direct P2P</div>
+        <h1>Face-to-face.<br><em>One code.</em></h1>
+        <p class="lead">Generate a simple 6-character code, send it to anyone on phone or PC, and start a crystal-clear video &amp; voice call right in the browser.</p>
+
+        <div class="name-row">
+          <label for="displayName">Your Name</label>
+          <input id="displayName" type="text" maxlength="20" placeholder="Enter your name" autocomplete="name">
+        </div>
+
+        <div class="action-cards">
+          <!-- Create Call -->
+          <div class="action-card create-card">
+            <div class="ac-head">
+              <span class="ac-badge">HOST</span>
+              <strong>Start New Call</strong>
+            </div>
+            <p>Create a private call room and share your code or direct link.</p>
+            <button type="button" class="btn btn-primary" id="btnCreate">
+              <span>✨ Create Call Code</span>
+            </button>
+
+            <div id="createdBox" class="created-box hidden">
+              <div class="code-label">SHARE THIS CODE</div>
+              <div class="code-display" id="hostCode">------</div>
+              <div class="waiting-line">
+                <span class="pulse-dot"></span>
+                <span id="hostStatusText">Waiting for friend to join…</span>
+              </div>
+              <div class="share-btns">
+                <button type="button" class="btn btn-sm" id="btnCopyCode">📋 Copy Code</button>
+                <button type="button" class="btn btn-sm" id="btnCopyLink">🔗 Copy Link</button>
+                <button type="button" class="btn btn-sm btn-accent" id="btnNativeShare">📤 Share</button>
+              </div>
+              <button type="button" class="btn btn-ghost btn-sm" id="btnCancelHost">Cancel Room</button>
+            </div>
+          </div>
+
+          <!-- Join Call -->
+          <div class="action-card join-card">
+            <div class="ac-head">
+              <span class="ac-badge ac-badge-join">GUEST</span>
+              <strong>Join With Code</strong>
+            </div>
+            <p>Enter your friend's 6-character code to connect instantly.</p>
+            <div class="join-row">
+              <input id="joinCodeInput" type="text" maxlength="6" placeholder="A7K4M9" autocomplete="off" spellcheck="false">
+              <button type="button" class="btn btn-teal" id="btnJoin">Join →</button>
+            </div>
+            <div id="joinStatusText" class="join-status"></div>
+          </div>
+        </div>
+
+        <div class="trust-note">
+          <span>🔒 Direct browser-to-browser audio &amp; video</span>
+          <span>•</span>
+          <span>No login • No app install</span>
+        </div>
+      </section>
+
+      <!-- Right: Live Local Camera Preview -->
+      <section class="preview-panel">
+        <div class="preview-card" id="previewCard">
+          <video id="previewVideo" autoplay muted playsinline></video>
+          <div class="preview-avatar hidden" id="previewAvatar">
+            <div class="avatar-circle" id="previewInitial">Y</div>
+            <span>Camera Off</span>
+          </div>
+          <div class="preview-overlay">
+            <span class="preview-pill" id="previewStatus">Starting camera…</span>
+            <div class="preview-toggles">
+              <button type="button" class="icon-btn active" id="btnPrevMic" title="Mute / Unmute Mic">🎤</button>
+              <button type="button" class="icon-btn active" id="btnPrevCam" title="Camera On / Off">📹</button>
+              <button type="button" class="icon-btn" id="btnPrevFlip" title="Switch Front/Back Camera">🔄</button>
+            </div>
+          </div>
+        </div>
+      </section>
+    </main>
+  </div>
+
+  <!-- ================= ACTIVE VIDEO CALL STAGE ================= -->
+  <div id="callView" class="call-view">
+    <div class="stage" id="stage">
+      <!-- Remote Video (Full Stage) -->
+      <div class="video-tile remote-tile" id="remoteTile">
+        <video id="remoteVideo" autoplay playsinline></video>
+        <div class="tile-placeholder hidden" id="remotePlaceholder">
+          <div class="avatar-circle avatar-lg" id="remoteInitial">F</div>
+          <div class="placeholder-name" id="remotePlaceholderName">Friend</div>
+          <small id="remotePlaceholderSub">Camera is turned off</small>
+        </div>
+        <div class="tile-tag" id="remoteTag">
+          <span id="remoteNameTag">Partner</span>
+          <span id="remoteMuteIcon" class="hidden">🔇</span>
+        </div>
+      </div>
+
+      <!-- Local Video (PiP, click to swap!) -->
+      <div class="video-tile local-tile" id="localTile" title="Tap to swap camera view">
+        <video id="localVideo" autoplay muted playsinline></video>
+        <div class="tile-placeholder hidden" id="localPlaceholder">
+          <div class="avatar-circle" id="localInitial">Y</div>
+          <small>Cam Off</small>
+        </div>
+        <div class="tile-tag">
+          <span>You</span>
+          <span id="localMuteIcon" class="hidden">🔇</span>
+        </div>
+      </div>
+
+      <!-- Top Floating Call Bar -->
+      <div class="call-topbar">
+        <div class="call-pill">
+          <span class="live-dot" id="connDot"></span>
+          <strong id="callPartnerTitle">Connecting…</strong>
+          <span class="call-sep">•</span>
+          <span id="callTimer" class="mono">00:00</span>
+        </div>
+        <div class="call-right-pills">
+          <button type="button" class="call-chip mono" id="btnStatsPill" title="Connection info">📡 <span id="netBadge">--</span></button>
+          <button type="button" class="call-chip mono" id="btnCallCodeChip" title="Copy room code">CODE: <span id="activeCode">------</span></button>
+        </div>
+      </div>
+
+      <!-- Floating Emoji Reaction Layer -->
+      <div id="reactionLayer" class="reaction-layer" aria-hidden="true"></div>
+
+      <!-- Audio Autoplay Unlock Prompt (mobile safety) -->
+      <button type="button" id="btnUnlockAudio" class="unlock-audio hidden">🔊 Tap to enable partner's audio</button>
+
+      <!-- Floating Quick Chat Drawer -->
+      <aside id="chatDrawer" class="chat-drawer">
+        <div class="chat-head">
+          <strong>Quick Chat</strong>
+          <button type="button" class="close-chat" id="btnCloseChat">✕</button>
+        </div>
+        <div class="chat-messages" id="chatMessages"></div>
+        <div class="reaction-bar">
+          <button type="button" data-react="👋">👋</button>
+          <button type="button" data-react="❤️">❤️</button>
+          <button type="button" data-react="😂">😂</button>
+          <button type="button" data-react="👍">👍</button>
+          <button type="button" data-react="🔥">🔥</button>
+        </div>
+        <form id="chatForm" class="chat-form">
+          <input id="chatInput" type="text" maxlength="200" placeholder="Type a message…" autocomplete="off">
+          <button type="submit">Send</button>
+        </form>
+      </aside>
+
+      <!-- Bottom Floating Call Dock -->
+      <div class="call-dock">
+        <button type="button" class="dock-btn active" id="btnMic" title="Mute / Unmute Mic (M)">
+          <span class="d-ico" id="micIco">🎤</span>
+          <span class="d-lbl" id="micLbl">Mic</span>
+        </button>
+        <button type="button" class="dock-btn active" id="btnCam" title="Camera On / Off (V)">
+          <span class="d-ico" id="camIco">📹</span>
+          <span class="d-lbl" id="camLbl">Cam</span>
+        </button>
+        <button type="button" class="dock-btn" id="btnFlip" title="Flip Front / Back Camera">
+          <span class="d-ico">🔄</span>
+          <span class="d-lbl">Flip</span>
+        </button>
+        <button type="button" class="dock-btn hide-mobile-sm" id="btnScreen" title="Share Screen">
+          <span class="d-ico">🖥️</span>
+          <span class="d-lbl">Share</span>
+        </button>
+        <button type="button" class="dock-btn" id="btnChat" title="Chat &amp; Reactions">
+          <span class="d-ico">💬</span>
+          <span class="d-lbl">Chat</span>
+          <span class="chat-badge hidden" id="chatBadge">0</span>
+        </button>
+        <button type="button" class="dock-btn" id="btnFullscreen" title="Fullscreen">
+          <span class="d-ico">⛶</span>
+          <span class="d-lbl">Full</span>
+        </button>
+        <button type="button" class="dock-btn dock-end" id="btnEnd" title="End Call">
+          <span class="d-ico">📞</span>
+          <span class="d-lbl">End</span>
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <!-- PeerJS WebRTC Signaling -->
+  <script src="https://unpkg.com/peerjs@1.5.4/dist/peerjs.min.js"></script>
+  <script src="app.js?v=1.0"></script>
+</body>
+</html>
