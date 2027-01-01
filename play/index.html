@@ -1,321 +1,59 @@
 <!DOCTYPE html>
 <html lang="en">
 <head>
-  <meta charset="UTF-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>Play — 3D Worlds &amp; Games | kunalhjp.in</title>
-  <meta name="description" content="Explore two playable 3D worlds built for kunalhjp.in: Lost World – Age of Dinosaurs and Cosmic Racer – Race Beyond the Stars.">
-  <meta name="theme-color" content="#03050a">
-
-  <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='32' fill='%23020307'/%3E%3Ccircle cx='32' cy='32' r='14' fill='%23f4f1ea'/%3E%3Cellipse cx='32' cy='32' rx='26' ry='9' fill='none' stroke='%23d9b382' stroke-width='2.5' transform='rotate(-22 32 32)'/%3E%3C/svg%3E">
-
-  <link rel="preconnect" href="https://fonts.googleapis.com">
-  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-  <link href="https://fonts.googleapis.com/css2?family=Instrument+Serif:ital@0;1&family=JetBrains+Mono:wght@400;500&family=Space+Grotesk:wght@400;500;600;700&display=swap" rel="stylesheet">
-
-  <style>
-    :root {
-      --bg: #03050a;
-      --text: #f4f1ea;
-      --muted: rgba(244, 241, 234, 0.56);
-      --line: rgba(255, 255, 255, 0.11);
-      --line-strong: rgba(255, 255, 255, 0.28);
-    }
-
-    * { box-sizing: border-box; margin: 0; padding: 0; }
-
-    body {
-      min-height: 100vh;
-      background:
-        radial-gradient(circle at 18% 22%, rgba(72, 132, 86, 0.18) 0%, transparent 45%),
-        radial-gradient(circle at 82% 76%, rgba(168, 92, 196, 0.18) 0%, transparent 46%),
-        var(--bg);
-      color: var(--text);
-      font-family: 'Space Grotesk', system-ui, sans-serif;
-      display: flex;
-      flex-direction: column;
-      padding: 0 clamp(20px, 5vw, 60px);
-    }
-
-    header {
-      height: 78px;
-      max-width: 1240px;
-      width: 100%;
-      margin: 0 auto;
-      display: flex;
-      align-items: center;
-      justify-content: space-between;
-    }
-
-    .brand {
-      display: inline-flex;
-      align-items: center;
-      gap: 10px;
-      text-decoration: none;
-      color: var(--text);
-      font-weight: 600;
-      letter-spacing: 0.22em;
-      font-size: 0.92rem;
-    }
-
-    .back-link {
-      text-decoration: none;
-      color: var(--muted);
-      font-family: 'JetBrains Mono', monospace;
-      font-size: 0.78rem;
-      padding: 8px 16px;
-      border-radius: 999px;
-      border: 1px solid var(--line);
-      transition: color 0.25s ease, border-color 0.25s ease, background 0.25s ease;
-    }
-    .back-link:hover {
-      color: var(--text);
-      border-color: var(--line-strong);
-      background: rgba(255, 255, 255, 0.05);
-    }
-
-    main {
-      flex: 1;
-      max-width: 1240px;
-      width: 100%;
-      margin: 0 auto;
-      display: flex;
-      flex-direction: column;
-      justify-content: center;
-      padding: 36px 0 72px;
-    }
-
-    .kicker {
-      font-family: 'JetBrains Mono', monospace;
-      font-size: 0.72rem;
-      letter-spacing: 0.16em;
-      text-transform: uppercase;
-      color: var(--muted);
-      margin-bottom: 14px;
-    }
-
-    h1 {
-      font-size: clamp(2.4rem, 5.2vw, 4.2rem);
-      font-weight: 600;
-      letter-spacing: -0.03em;
-      line-height: 1.02;
-    }
-
-    h1 em {
-      font-family: 'Instrument Serif', Georgia, serif;
-      font-style: italic;
-      font-weight: 400;
-    }
-
-    .lead {
-      margin-top: 14px;
-      max-width: 540px;
-      color: var(--muted);
-      font-size: 1rem;
-      line-height: 1.6;
-    }
-
-    .grid {
-      margin-top: 44px;
-      display: grid;
-      grid-template-columns: repeat(2, minmax(0, 1fr));
-      gap: 24px;
-    }
-
-    .card {
-      position: relative;
-      display: flex;
-      flex-direction: column;
-      justify-content: space-between;
-      min-height: 360px;
-      border-radius: 28px;
-      padding: 32px;
-      text-decoration: none;
-      color: var(--text);
-      border: 1px solid var(--line);
-      overflow: hidden;
-      transition: transform 0.45s cubic-bezier(0.16, 1, 0.3, 1), border-color 0.3s ease, box-shadow 0.4s ease;
-    }
-
-    .card:hover {
-      transform: translateY(-6px);
-      border-color: var(--line-strong);
-      box-shadow: 0 24px 60px rgba(0, 0, 0, 0.45);
-    }
-
-    .card-dino {
-      background:
-        radial-gradient(circle at 82% 20%, rgba(255, 198, 92, 0.24) 0%, transparent 42%),
-        radial-gradient(circle at 18% 82%, rgba(46, 125, 78, 0.38) 0%, transparent 56%),
-        linear-gradient(150deg, #0d1f16 0%, #091310 55%, #16180f 100%);
-    }
-
-    .card-space {
-      background:
-        radial-gradient(circle at 80% 18%, rgba(98, 245, 255, 0.24) 0%, transparent 40%),
-        radial-gradient(circle at 20% 80%, rgba(255, 108, 196, 0.3) 0%, transparent 55%),
-        linear-gradient(150deg, #25114a 0%, #1a0c36 55%, #0e1c42 100%);
-    }
-
-    .card-top {
-      display: flex;
-      align-items: center;
-      justify-content: space-between;
-      font-family: 'JetBrains Mono', monospace;
-      font-size: 0.72rem;
-      letter-spacing: 0.1em;
-      text-transform: uppercase;
-      color: rgba(255, 255, 255, 0.72);
-    }
-
-    .card-icon {
-      font-size: 2.8rem;
-      line-height: 1;
-      margin: 22px 0 12px;
-    }
-
-    .card h2 {
-      font-size: clamp(1.75rem, 2.8vw, 2.35rem);
-      font-weight: 600;
-      letter-spacing: -0.025em;
-      line-height: 1.06;
-    }
-
-    .card-sub {
-      font-family: 'Instrument Serif', Georgia, serif;
-      font-style: italic;
-      font-size: 1.28rem;
-      color: rgba(244, 241, 234, 0.85);
-      margin-top: 4px;
-    }
-
-    .card p {
-      margin-top: 12px;
-      font-size: 0.94rem;
-      line-height: 1.58;
-      color: rgba(244, 241, 234, 0.72);
-      max-width: 460px;
-    }
-
-    .card-tags {
-      margin-top: 20px;
-      display: flex;
-      flex-wrap: wrap;
-      gap: 8px;
-    }
-
-    .tag {
-      padding: 5px 11px;
-      border-radius: 999px;
-      background: rgba(255, 255, 255, 0.08);
-      border: 1px solid rgba(255, 255, 255, 0.14);
-      font-family: 'JetBrains Mono', monospace;
-      font-size: 0.67rem;
-      color: rgba(255, 255, 255, 0.86);
-    }
-
-    .card-cta {
-      margin-top: 26px;
-      display: inline-flex;
-      align-items: center;
-      gap: 8px;
-      width: fit-content;
-      padding: 12px 24px;
-      border-radius: 999px;
-      background: var(--text);
-      color: #070a0d;
-      font-weight: 600;
-      font-size: 0.9rem;
-      transition: transform 0.25s ease;
-    }
-
-    .card:hover .card-cta {
-      transform: translateX(4px);
-    }
-
-    footer {
-      max-width: 1240px;
-      width: 100%;
-      margin: 0 auto;
-      padding: 20px 0 32px;
-      border-top: 1px solid var(--line);
-      font-family: 'JetBrains Mono', monospace;
-      font-size: 0.7rem;
-      color: var(--muted);
-      display: flex;
-      justify-content: space-between;
-      flex-wrap: wrap;
-      gap: 12px;
-    }
-
-    @media (max-width: 820px) {
-      .grid {
-        grid-template-columns: 1fr;
-      }
-      .card {
-        min-height: 300px;
-        padding: 26px;
-      }
-    }
-  </style>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Play — Games &amp; Exam Master | kunalhjp.in</title>
+<meta name="description" content="Three interactive experiences: Lost World, Cosmic Racer, and BPSC TRE-4 AI Exam Master — mock tests, syllabus tracking, revision and analytics.">
+<style>
+:root{--bg:#070b1d;--card:#111936;--card2:#18224a;--text:#eef2ff;--muted:#a8b3d9;--cyan:#22d3ee;--purple:#8b5cf6;--pink:#ec4899;--border:rgba(148,163,255,.22)}
+*{box-sizing:border-box;margin:0;padding:0}
+body{font-family:system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;background:radial-gradient(1000px 500px at 80% -10%,rgba(139,92,246,.35),transparent),radial-gradient(800px 400px at 0% 0%,rgba(34,211,238,.25),transparent),var(--bg);color:var(--text);min-height:100vh}
+.wrap{max-width:1100px;margin:0 auto;padding:48px 20px 64px}
+a.back{color:var(--cyan);text-decoration:none;font-weight:600}
+h1{font-size:clamp(2rem,6vw,3.4rem);margin:18px 0 10px;background:linear-gradient(90deg,var(--cyan),var(--purple),var(--pink));-webkit-background-clip:text;background-clip:text;color:transparent}
+.lead{color:var(--muted);font-size:1.08rem;max-width:720px;line-height:1.6}
+.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(280px,1fr));gap:22px;margin-top:36px}
+.card{display:block;text-decoration:none;color:inherit;background:linear-gradient(160deg,var(--card2),var(--card));border:1px solid var(--border);border-radius:20px;padding:28px;transition:transform .25s,box-shadow .25s}
+.card:hover{transform:translateY(-6px);box-shadow:0 18px 40px rgba(0,0,0,.45)}
+.icon{font-size:2.6rem;margin-bottom:14px}
+.card h2{font-size:1.4rem;margin-bottom:8px}
+.card p{color:var(--muted);line-height:1.55;margin-bottom:16px}
+.tag{display:inline-block;padding:4px 12px;border-radius:999px;font-size:.78rem;font-weight:700;letter-spacing:.04em;background:rgba(34,211,238,.15);color:var(--cyan);border:1px solid rgba(34,211,238,.4)}
+.tag.new{background:rgba(236,72,153,.15);color:#f9a8d4;border-color:rgba(236,72,153,.45)}
+.play{display:inline-block;margin-top:16px;font-weight:700;color:var(--cyan)}
+footer{margin-top:44px;color:var(--muted);font-size:.9rem}
+</style>
 </head>
 <body>
-  <header>
-    <a href="../" class="brand">KUNAL</a>
-    <a href="../" class="back-link">← Back to kunalhjp.in</a>
-  </header>
-
-  <main>
-    <div class="kicker">Interactive 3D Playground</div>
-    <h1>Choose your <em>world.</em></h1>
-    <p class="lead">Real-time 3D experiences built to run directly in your browser — desktop and mobile ready, zero installs required.</p>
-
-    <section class="grid" aria-label="Available 3D games">
-      <a href="../lost-world/" class="card card-dino">
-        <div>
-          <div class="card-top">
-            <span>01 • Open World 3D</span>
-            <span>NEW</span>
-          </div>
-          <div class="card-icon" aria-hidden="true">🦕</div>
-          <h2>LOST WORLD</h2>
-          <div class="card-sub">Age of Dinosaurs</div>
-          <p>Explore a vast prehistoric jungle filled with rivers, waterfalls, hidden caves, a smoking volcano, 7 connected biomes, dynamic weather, day/night cycle, and living herds of animated dinosaurs.</p>
-          <div class="card-tags">
-            <span class="tag">7 Biomes</span>
-            <span class="tag">7 Dino Species</span>
-            <span class="tag">Weather &amp; Day/Night</span>
-            <span class="tag">All Powers Unlocked</span>
-          </div>
-        </div>
-        <span class="card-cta">Enter Lost World →</span>
-      </a>
-
-      <a href="../cosmic-racer/" class="card card-space">
-        <div>
-          <div class="card-top">
-            <span>02 • 3D Arcade</span>
-            <span>PLAYABLE</span>
-          </div>
-          <div class="card-icon" aria-hidden="true">🚀</div>
-          <h2>COSMIC RACER</h2>
-          <div class="card-sub">Race Beyond the Stars</div>
-          <p>Pilot adorable futuristic spaceships through pastel galaxies. Collect crystals, dodge asteroids, trigger warp boosts, unlock 5 unique ships, and explore 5 dreamy worlds.</p>
-          <div class="card-tags">
-            <span class="tag">5 Spaceships</span>
-            <span class="tag">5 Galaxies</span>
-            <span class="tag">Power-ups</span>
-            <span class="tag">Mobile Touch</span>
-          </div>
-        </div>
-        <span class="card-cta">Launch Race →</span>
-      </a>
-    </section>
-  </main>
-
-  <footer>
-    <span>kunalhjp.in • Play Hub</span>
-    <span>Powered by real-time WebGL &amp; Three.js</span>
-  </footer>
+<div class="wrap">
+<a class="back" href="../">&larr; Back to home</a>
+<h1>Play</h1>
+<p class="lead">Teen interactive experiences — do games aur ek full exam-preparation platform. Browser me hi chalte hain, koi install nahi.</p>
+<div class="grid">
+<a class="card" href="../lost-world/">
+<div class="icon">🌍</div>
+<span class="tag">ADVENTURE GAME</span>
+<h2>Lost World</h2>
+<p>Age of Dinosaurs — prehistoric jungle, rivers, waterfalls, volcano, 7 biomes, dynamic weather aur living dinosaur herds explore karo.</p>
+<span class="play">Play now &rarr;</span>
+</a>
+<a class="card" href="../cosmic-racer/">
+<div class="icon">🚀</div>
+<span class="tag">RACING GAME</span>
+<h2>Cosmic Racer</h2>
+<p>Race Beyond the Stars — pastel galaxies me spaceship pilot karo, crystals collect karo, asteroids dodge karo, 5 ships unlock karo.</p>
+<span class="play">Play now &rarr;</span>
+</a>
+<a class="card" href="./bpsc-tre4/">
+<div class="icon">🎓</div>
+<span class="tag new">NEW · EXAM PREP</span>
+<h2>BPSC TRE-4 AI Exam Master</h2>
+<p>Maths &amp; Science (Classes 6–8) ke liye complete preparation: syllabus tracker, mock tests, weakness detector, smart revision, analytics aur AI teacher (apni API key se).</p>
+<span class="play">Start preparing &rarr;</span>
+</a>
+</div>
+<footer>kunalhjp.in · Play section</footer>
+</div>
 </body>
 </html>
