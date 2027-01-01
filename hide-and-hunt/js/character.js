@@ -166,23 +166,48 @@ window.HHCharacter = (function () {
       fringe.position.set(0, 0.28, 0.07); fringe.rotation.x = 0.35; headGrp.add(fringe);
     }
 
-    // Arms (upper + lower + hand)
+    // Soft grounded contact-shadow disc for realistic depth on all quality tiers
+    const scCanvas = document.createElement('canvas');
+    scCanvas.width = 64; scCanvas.height = 64;
+    const scCtx = scCanvas.getContext('2d');
+    const scGrad = scCtx.createRadialGradient(32, 32, 4, 32, 32, 30);
+    scGrad.addColorStop(0, 'rgba(0,0,0,0.42)');
+    scGrad.addColorStop(0.65, 'rgba(0,0,0,0.16)');
+    scGrad.addColorStop(1, 'rgba(0,0,0,0)');
+    scCtx.fillStyle = scGrad; scCtx.fillRect(0, 0, 64, 64);
+    const scTex = new THREE.CanvasTexture(scCanvas);
+    const blob = new THREE.Mesh(
+      new THREE.PlaneGeometry(0.95, 0.95),
+      new THREE.MeshBasicMaterial({ map: scTex, transparent: true, depthWrite: false })
+    );
+    blob.rotation.x = -Math.PI / 2;
+    blob.position.y = 0.018;
+    root.add(blob);
+
+    // Arms (sculpted shoulder cap + upper + lower + hand)
     function makeArm(side) {
       const shoulder = new THREE.Group();
-      shoulder.position.set(side * 0.225, 0.38, 0);
+      shoulder.position.set(side * 0.215, 0.37, 0);
       torso.add(shoulder);
 
-      const upper = limb(0.058, 0.048, 0.28, jacketMat);
-      upper.position.y = -0.14; shoulder.add(upper);
+      const cap = new THREE.Mesh(new THREE.SphereGeometry(0.064, 10, 8), jacketMat);
+      cap.castShadow = true;
+      shoulder.add(cap);
+
+      const upper = limb(0.056, 0.046, 0.27, jacketMat);
+      upper.position.y = -0.135; shoulder.add(upper);
 
       const elbow = new THREE.Group();
-      elbow.position.y = -0.28; shoulder.add(elbow);
+      elbow.position.y = -0.27; shoulder.add(elbow);
 
-      const lower = limb(0.046, 0.036, 0.26, team === 'seeker' ? jacketMat : skinMat);
-      lower.position.y = -0.13; elbow.add(lower);
+      const eCap = new THREE.Mesh(new THREE.SphereGeometry(0.044, 8, 8), team === 'seeker' ? jacketMat : skinMat);
+      elbow.add(eCap);
+
+      const lower = limb(0.045, 0.035, 0.25, team === 'seeker' ? jacketMat : skinMat);
+      lower.position.y = -0.125; elbow.add(lower);
 
       const hand = new THREE.Mesh(new THREE.SphereGeometry(0.038, 10, 8), skinMat);
-      hand.scale.set(0.85, 1.1, 0.72); hand.position.y = -0.28; elbow.add(hand);
+      hand.scale.set(0.85, 1.1, 0.72); hand.position.y = -0.27; elbow.add(hand);
 
       return { shoulder, elbow, hand };
     }

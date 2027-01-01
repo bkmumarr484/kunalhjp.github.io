@@ -117,6 +117,13 @@
   function openModal(id) { Aud.uiClick(); $(id).classList.add('active'); if (document.pointerLockElement) document.exitPointerLock(); }
   function closeModal(id) { $(id).classList.remove('active'); }
 
+  function syncTouchUI() {
+    const show = settings.touchControls === 'on' || (settings.touchControls !== 'off' && (isTouch || window.innerWidth <= 900));
+    document.body.classList.toggle('show-touch', show);
+    const btn = $('hudTouchBtn');
+    if (btn) btn.textContent = show ? '📱 Touch ON' : '📱 Touch';
+  }
+
   function setScreen(name) {
     mode = name;
     ['screen-menu', 'screen-lobby'].forEach(s => $(s).classList.remove('active'));
@@ -136,7 +143,8 @@
       Aud.startMusic('lobby');
     } else if (name === 'playing') {
       $('hud').classList.add('active');
-      if (isTouch) $('mobileControls').classList.add('active');
+      $('mobileControls').classList.add('active');
+      syncTouchUI();
       document.querySelector('.site-back').style.display = 'none';
       $('btnServerPill').style.display = 'none';
     }
@@ -190,7 +198,8 @@
 
   function applyGraphicsSettings() {
     const q = settings.graphics || 'medium';
-    const dpr = q === 'low' ? 1 : (q === 'medium' ? Math.min(1.5, window.devicePixelRatio || 1) : Math.min(2, window.devicePixelRatio || 1));
+    const maxDpr = isTouch ? 1.25 : (q === 'low' ? 1 : (q === 'medium' ? 1.5 : 2));
+    const dpr = Math.min(maxDpr, window.devicePixelRatio || 1);
     renderer.setPixelRatio(dpr);
     renderer.setSize(window.innerWidth, window.innerHeight);
     renderer.shadowMap.enabled = q !== 'low';
@@ -206,7 +215,7 @@
     camera.updateProjectionMatrix();
     if (mapData) {
       mapData.group.traverse(o => {
-        if (o.isPointLight && o.userData.decorLight) o.visible = (q !== 'low');
+        if (o.isPointLight && o.userData.decorLight) o.visible = (q === 'high');
       });
     }
   }
@@ -288,17 +297,23 @@
   }
 
   // ---- VFX Particles, Tracers & Sonar Rings ----
+  const sharedParticleGeo = new THREE.SphereGeometry(0.065, 6, 6);
+  const sharedParticleMats = {};
   function spawnBurst(pos, colorHex, count = 14) {
-    const geo = new THREE.SphereGeometry(0.065, 6, 6);
-    const mat = new THREE.MeshBasicMaterial({ color: colorHex });
-    for (let i = 0; i < count; i++) {
-      const m = new THREE.Mesh(geo, mat);
+    let mat = sharedParticleMats[colorHex];
+    if (!mat) {
+      mat = new THREE.MeshBasicMaterial({ color: colorHex });
+      sharedParticleMats[colorHex] = mat;
+    }
+    const maxN = isTouch ? Math.min(count, 10) : count;
+    for (let i = 0; i < maxN; i++) {
+      const m = new THREE.Mesh(sharedParticleGeo, mat);
       m.position.set(pos.x, pos.y + 0.65, pos.z);
       const ang = Math.random() * Math.PI * 2;
       const spd = 1.8 + Math.random() * 4.2;
       const vy = 2.0 + Math.random() * 4.2;
       scene.add(m);
-      fxParticles.push({ mesh: m, vx: Math.cos(ang) * spd, vy, vz: Math.sin(ang) * spd, life: 0.45 + Math.random() * 0.45 });
+      fxParticles.push({ mesh: m, vx: Math.cos(ang) * spd, vy, vz: Math.sin(ang) * spd, life: 0.42 + Math.random() * 0.36 });
     }
   }
 
@@ -761,7 +776,7 @@
       }
 
       updatePlayerPhysics(dt);
-      updateTargetPropHover();
+      updateTargetPropHover(dt);
 
       if (!isOnline) {
         updateBots(dt);
@@ -794,22 +809,32 @@
     }
 
     const crouch = keys['ControlLeft'] || keys['ControlRight'];
-    player.crouching = crouch && player.team !== 'hider' || (crouch && !player.propType);
-    const sprint = (keys['ShiftLeft'] || keys['ShiftRight']) && !player.crouching && !player.propType;
-    const baseSpd = player.propType ? 4.4 : (player.crouching ? Cfg.DEFAULTS.crouchSpeed : (sprint ? Cfg.DEFAULTS.runSpeed : Cfg.DEFAULTS.walkSpeed));
+    player.crouching = (crouch && player.team !== 'hider') || (crouch && !player.propType);
+    const joyMag = Math.hypot(joyVec.x, joyVec.y);
+    const joySprint = joyMag > 0.82;
+    const sprint = ((keys['ShiftLeft'] || keys['ShiftRight']) || joySprint) && !player.crouching && !player.propType;
+    const baseSpd = player.propType ? 4.8 : (player.crouching ? Cfg.DEFAULTS.crouchSpeed : (sprint ? Cfg.DEFAULTS.runSpeed : Cfg.DEFAULTS.walkSpeed));
 
     const len = Math.hypot(fwd, strafe);
-    let vx = 0, vz = 0;
+    let targetVx = 0, targetVz = 0;
     if (len > 0.01) {
       fwd /= Math.max(1, len);
       strafe /= Math.max(1, len);
       const sy = Math.sin(player.rotY), cy = Math.cos(player.rotY);
-      vx = (-sy * fwd + cy * strafe) * baseSpd;
-      vz = (-cy * fwd - sy * strafe) * baseSpd;
+      targetVx = (-sy * fwd + cy * strafe) * baseSpd;
+      targetVz = (-cy * fwd - sy * strafe) * baseSpd;
     }
 
-    player.pos.x += vx * dt;
-    player.pos.z += vz * dt;
+    // Smooth acceleration/deceleration curve (no robotic instant snap!)
+    const accel = len > 0.01 ? 14 : 11;
+    const k = Math.min(1, dt * accel);
+    player.vel.x += (targetVx - player.vel.x) * k;
+    player.vel.z += (targetVz - player.vel.z) * k;
+    if (Math.abs(player.vel.x) < 0.03) player.vel.x = 0;
+    if (Math.abs(player.vel.z) < 0.03) player.vel.z = 0;
+
+    player.pos.x += player.vel.x * dt;
+    player.pos.z += player.vel.z * dt;
     resolveCollisions(player.pos, Cfg.DEFAULTS.playerRadius, player.propType ? 0.85 : Cfg.DEFAULTS.playerHeight);
 
     // Jump & gravity
@@ -828,7 +853,7 @@
       player.grounded = true;
     }
 
-    player.speed = Math.hypot(vx, vz);
+    player.speed = Math.hypot(player.vel.x, player.vel.z);
     if (player.grounded && player.speed > 1.2) {
       player.stepTimer -= dt;
       if (player.stepTimer <= 0) {
@@ -854,24 +879,51 @@
     }
   }
 
-  function updateTargetPropHover() {
+  let hoverAccum = 0;
+  function updateTargetPropHover(dt = 0.016) {
     if (player.team !== 'hider' || !player.alive || match.phase === 'round_end') {
       hoveredProp = null;
       $('targetPrompt').classList.remove('show');
       return;
     }
+    hoverAccum += dt;
+    if (hoverAccum < 0.08) return;
+    hoverAccum = 0;
     raycaster.setFromCamera(centerNDC, camera);
     const hits = raycaster.intersectObjects(mapData.propMeshes, false);
-    if (hits.length && hits[0].distance < 7.2) {
+    if (hits.length && hits[0].distance < 11.0) {
       const m = hits[0].object;
       hoveredProp = { propType: m.userData.propType, propVariant: m.userData.propVariant || 0 };
       const meta = Pr.getMeta(hoveredProp.propType);
-      $('targetPrompt').textContent = `[E] Transform into ${meta.icon} ${meta.name}`;
+      $('targetPrompt').textContent = isTouch ? `👆 Tap ${meta.icon} ${meta.name} to transform!` : `Click / [E] → ${meta.icon} ${meta.name}`;
       $('targetPrompt').classList.add('show');
     } else {
       hoveredProp = null;
       $('targetPrompt').classList.remove('show');
     }
+  }
+
+  // Direct tap/click ANY 3D object on screen to instantly transform into it!
+  function tryTapTransformAt(clientX, clientY) {
+    if (mode !== 'playing' || paused || !player.alive || !mapData) return false;
+    const rect = $('gameCanvas').getBoundingClientRect();
+    const ndc = new THREE.Vector2(
+      ((clientX - rect.left) / rect.width) * 2 - 1,
+      -((clientY - rect.top) / rect.height) * 2 + 1
+    );
+    raycaster.setFromCamera(ndc, camera);
+    if (player.team === 'hider') {
+      const hits = raycaster.intersectObjects(mapData.propMeshes, false);
+      if (hits.length && hits[0].distance < 16.0) {
+        const m = hits[0].object;
+        transformPlayer(m.userData.propType, m.userData.propVariant || 0);
+        return true;
+      }
+      return false;
+    }
+    // Seeker tapping directly aims/fires toward center reticle
+    triggerShoot();
+    return true;
   }
 
   function updateBots(dt) {
@@ -1036,6 +1088,21 @@
       $('abScan').onclick = () => triggerScan();
       $('abCam').onclick = () => toggleCamMode();
     }
+    // Keep mobile touch button labels matched to active role
+    const tAct = $('tBtnAction'), tLock = $('tBtnLock'), tTaunt = $('tBtnTaunt'), tMain = $('tBtnMain'), tTip = $('touchTip');
+    if (player.team === 'hider') {
+      if (tAct) tAct.innerHTML = '🔄<br>PROPS';
+      if (tLock) tLock.innerHTML = player.propLocked ? '🔓<br>OPEN' : '🔒<br>LOCK';
+      if (tTaunt) tTaunt.innerHTML = '🎵<br>TAUNT';
+      if (tMain) tMain.innerHTML = '🧍<br>HUMAN';
+      if (tTip) tTip.textContent = '👆 Tap any 3D object to transform!';
+    } else {
+      if (tAct) tAct.innerHTML = '📡<br>SCAN';
+      if (tLock) tLock.innerHTML = '🔁<br>RELOAD';
+      if (tTaunt) tTaunt.innerHTML = '🎥<br>CAM';
+      if (tMain) tMain.innerHTML = '🔫<br>SHOOT';
+      if (tTip) tTip.textContent = '👆 Drag to aim • Tap SHOOT to tag!';
+    }
   }
 
   function updateHUD() {
@@ -1126,12 +1193,12 @@
       status: ({ state, message }) => {
         const dot = $('serverDot');
         dot.classList.remove('online', 'busy');
-        if (state === 'connected') {
+        if (state === 'connected' || state === 'online_p2p') {
           dot.classList.add('online');
-          $('serverLabel').textContent = 'Online Server';
+          $('serverLabel').textContent = message || 'Online Ready';
         } else if (state === 'connecting') {
           dot.classList.add('busy');
-          $('serverLabel').textContent = 'Connecting…';
+          $('serverLabel').textContent = message || 'Connecting…';
         } else {
           $('serverLabel').textContent = 'Solo Ready';
         }
@@ -1289,17 +1356,29 @@
         </div>
       `;
     }).join('');
+    const noteEl = $('lobbyNote');
+    if (noteEl) {
+      if (room.autoStartLeft !== null && room.autoStartLeft !== undefined) {
+        noteEl.textContent = `🔥 2+ Players Matched! Game auto-starts in ${room.autoStartLeft}s…`;
+        noteEl.style.color = '#fde68a';
+      } else if (room.isPublic && room.players.length < 2) {
+        noteEl.textContent = 'Waiting for 1 more online player… match auto-starts instantly when 2 join!';
+        noteEl.style.color = '#5eead4';
+      } else {
+        noteEl.textContent = 'Share the room code or invite link so friends can join from any phone or PC.';
+        noteEl.style.color = '';
+      }
+    }
   }
 
   function ensureOnlineConnected(afterFn) {
     const url = Cfg.getServerUrl();
     if (!url) {
-      toast('Configure a Multiplayer Server URL first (free deploy guide included).', 3600);
-      openModal('modalSettings');
-      $('setServerUrl').focus();
+      // Zero-server PeerJS P2P online mode works immediately on GitHub Pages!
+      Net.connect('', afterFn);
       return;
     }
-    if (Net.isConnected()) afterFn();
+    if (Net.isConnected() && Net.getTransport() === 'ws') afterFn();
     else Net.connect(url, afterFn);
   }
 
@@ -1331,16 +1410,37 @@
     });
 
     const canvas = $('gameCanvas');
+    let downPos = { x: 0, y: 0, t: 0 };
     canvas.addEventListener('mousedown', (e) => {
       Aud.ensure();
       if (mode !== 'playing' || paused) return;
-      if (!isTouch && !pointerLocked && canvas.requestPointerLock) {
-        try { canvas.requestPointerLock(); } catch (_) {}
+      downPos = { x: e.clientX, y: e.clientY, t: performance.now() };
+      if (e.button === 0 && pointerLocked) {
+        if (player.team === 'hider' && hoveredProp) transformPlayer(hoveredProp.propType, hoveredProp.propVariant);
+        else triggerShoot();
+      } else {
+        draggingCam = true;
+        lastPointer = { x: e.clientX, y: e.clientY };
       }
-      if (e.button === 0 && (pointerLocked || isTouch)) triggerShoot();
-      else { draggingCam = true; lastPointer = { x: e.clientX, y: e.clientY }; }
     });
-    window.addEventListener('mouseup', () => { draggingCam = false; });
+    window.addEventListener('mouseup', (e) => {
+      if (draggingCam && mode === 'playing' && !paused) {
+        const dist = Math.hypot(e.clientX - downPos.x, e.clientY - downPos.y);
+        const dur = performance.now() - downPos.t;
+        if (dist < 10 && dur < 320 && e.target === canvas) {
+          // Short click directly on ANY 3D item -> instant transform (Hider) or shoot (Seeker)!
+          if (player.team === 'hider') {
+            const hit = tryTapTransformAt(e.clientX, e.clientY);
+            if (!hit && !isTouch && !pointerLocked && canvas.requestPointerLock) {
+              try { canvas.requestPointerLock(); } catch (_) {}
+            }
+          } else {
+            triggerShoot();
+          }
+        }
+      }
+      draggingCam = false;
+    });
 
     document.addEventListener('pointerlockchange', () => {
       pointerLocked = (document.pointerLockElement === canvas);
@@ -1359,7 +1459,7 @@
       }
     });
 
-    // Mobile Touch Joystick & Camera Drag
+    // Mobile Touch Joystick & Camera Drag + Tap-to-Transform ANY 3D Item!
     const joyBase = $('joyBase'), joyKnob = $('joyKnob');
     joyBase.addEventListener('touchstart', (e) => {
       const t = e.changedTouches[0];
@@ -1369,7 +1469,11 @@
     joyBase.addEventListener('touchmove', (e) => {
       for (const t of e.changedTouches) if (t.identifier === joyTouchId) updateJoy(t);
     }, { passive: true });
-    const resetJoy = () => { joyTouchId = null; joyVec.x = 0; joyVec.y = 0; joyKnob.style.transform = 'translate(0,0)'; };
+    const resetJoy = () => {
+      joyTouchId = null; joyVec.x = 0; joyVec.y = 0;
+      joyKnob.style.transform = 'translate(0,0)';
+      joyBase.classList.remove('sprinting');
+    };
     joyBase.addEventListener('touchend', resetJoy);
     joyBase.addEventListener('touchcancel', resetJoy);
 
@@ -1377,40 +1481,61 @@
       const rect = joyBase.getBoundingClientRect();
       const dx = t.clientX - (rect.left + rect.width / 2);
       const dy = t.clientY - (rect.top + rect.height / 2);
-      const maxR = rect.width * 0.4;
+      const maxR = rect.width * 0.42;
       const d = Math.hypot(dx, dy);
       const cl = Math.min(maxR, d);
       const ang = Math.atan2(dy, dx);
       joyKnob.style.transform = `translate(${Math.cos(ang) * cl}px, ${Math.sin(ang) * cl}px)`;
       joyVec.x = (Math.cos(ang) * cl) / maxR;
       joyVec.y = (Math.sin(ang) * cl) / maxR;
+      joyBase.classList.toggle('sprinting', Math.hypot(joyVec.x, joyVec.y) > 0.82);
     }
 
+    let touchStartPos = { x: 0, y: 0, t: 0 };
     canvas.addEventListener('touchstart', (e) => {
       Aud.ensure();
       const t = e.changedTouches[0];
-      if (t.clientX > window.innerWidth * 0.35) {
-        camTouchId = t.identifier;
-        lastPointer = { x: t.clientX, y: t.clientY };
-      }
+      camTouchId = t.identifier;
+      lastPointer = { x: t.clientX, y: t.clientY };
+      touchStartPos = { x: t.clientX, y: t.clientY, t: performance.now() };
     }, { passive: true });
     canvas.addEventListener('touchmove', (e) => {
       for (const t of e.changedTouches) {
         if (t.identifier === camTouchId) {
-          const sens = 0.005 * (settings.sensitivity || 1);
+          const sens = 0.0052 * (settings.sensitivity || 1);
           player.rotY -= (t.clientX - lastPointer.x) * sens;
           player.pitch = Math.max(-1.1, Math.min(1.0, player.pitch - (t.clientY - lastPointer.y) * sens));
           lastPointer = { x: t.clientX, y: t.clientY };
         }
       }
     }, { passive: true });
-    canvas.addEventListener('touchend', () => { camTouchId = null; });
+    canvas.addEventListener('touchend', (e) => {
+      for (const t of e.changedTouches) {
+        if (t.identifier === camTouchId) {
+          const dist = Math.hypot(t.clientX - touchStartPos.x, t.clientY - touchStartPos.y);
+          const dur = performance.now() - touchStartPos.t;
+          if (dist < 14 && dur < 320 && mode === 'playing' && !paused) {
+            tryTapTransformAt(t.clientX, t.clientY);
+          }
+          camTouchId = null;
+        }
+      }
+    });
 
     $('tBtnJump').addEventListener('touchstart', (e) => { e.preventDefault(); keys['Space'] = true; });
     $('tBtnJump').addEventListener('touchend', () => { keys['Space'] = false; });
+    $('tBtnJump').addEventListener('mousedown', () => { keys['Space'] = true; });
+    $('tBtnJump').addEventListener('mouseup', () => { keys['Space'] = false; });
     $('tBtnAction').addEventListener('click', () => player.team === 'hider' ? openPropPicker() : triggerScan());
     $('tBtnLock').addEventListener('click', () => player.team === 'hider' ? triggerLock() : triggerReload());
-    $('tBtnMain').addEventListener('click', () => triggerShoot());
+    $('tBtnTaunt').addEventListener('click', () => player.team === 'hider' ? triggerTaunt() : toggleCamMode());
+    $('tBtnMain').addEventListener('click', () => player.team === 'hider' ? transformPlayer(null) : triggerShoot());
+    $('hudTouchBtn').addEventListener('click', () => {
+      const showing = document.body.classList.contains('show-touch');
+      settings.touchControls = showing ? 'off' : 'on';
+      Cfg.saveSettings(settings);
+      syncTouchUI();
+    });
 
     // Close modals
     document.querySelectorAll('[data-close]').forEach(btn => {
@@ -1609,18 +1734,16 @@
     loadMap('house');
     setScreen('menu');
 
-    // Auto-connect if a server URL is configured or passed via query param
+    // Auto-ready online transport (Custom WebSocket if set, otherwise built-in PeerJS zero-server!)
     const srv = Cfg.getServerUrl();
-    if (srv) {
-      Net.connect(srv, () => {
-        if (Cfg.INITIAL_ROOM) {
-          Net.joinRoom(Cfg.INITIAL_ROOM, { name: settings.name, avatarIdx: settings.avatarIdx });
-        }
-      });
-    } else if (Cfg.INITIAL_ROOM) {
-      $('joinCodeInput').value = Cfg.INITIAL_ROOM;
-      toast(`Invite for room ${Cfg.INITIAL_ROOM} detected — set Server URL to join.`);
-    }
+    Net.connect(srv, () => {
+      if (Cfg.INITIAL_ROOM) {
+        $('joinCodeInput').value = Cfg.INITIAL_ROOM;
+        Net.joinRoom(Cfg.INITIAL_ROOM, { name: settings.name, avatarIdx: settings.avatarIdx });
+      }
+    });
+    syncTouchUI();
+    window.addEventListener('resize', syncTouchUI);
 
     setTimeout(() => $('loadingScreen').classList.add('hidden'), 420);
     animate();

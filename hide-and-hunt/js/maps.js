@@ -182,6 +182,18 @@ window.HHMaps = (function () {
       });
     }
 
+    // Shared soft radial contact-shadow material (grounds every prop cheaply with zero shadowmap cost!)
+    const shadowCv = document.createElement('canvas');
+    shadowCv.width = 64; shadowCv.height = 64;
+    const sctx = shadowCv.getContext('2d');
+    const sgrad = sctx.createRadialGradient(32, 32, 4, 32, 32, 30);
+    sgrad.addColorStop(0, 'rgba(0,0,0,0.34)');
+    sgrad.addColorStop(0.6, 'rgba(0,0,0,0.14)');
+    sgrad.addColorStop(1, 'rgba(0,0,0,0)');
+    sctx.fillStyle = sgrad; sctx.fillRect(0, 0, 64, 64);
+    const contactMat = new THREE.MeshBasicMaterial({ map: new THREE.CanvasTexture(shadowCv), transparent: true, depthWrite: false });
+    const contactGeo = new THREE.PlaneGeometry(1, 1);
+
     function addProp(type, x, y, z, rotY = 0, variant = 0, collide = true, room = '') {
       const id = `mp_${propSeq++}`;
       const mesh = Pr().create(type, P, variant);
@@ -198,6 +210,15 @@ window.HHMaps = (function () {
         }
       });
       group.add(mesh);
+
+      if (Math.abs(y) < 0.05 || Math.abs(y - 3.6) < 0.05 || Math.abs(y - 3.8) < 0.05) {
+        const sc = Math.max(0.55, meta.r * 2.5);
+        const ao = new THREE.Mesh(contactGeo, contactMat);
+        ao.rotation.x = -Math.PI / 2;
+        ao.position.set(x, y + 0.015, z);
+        ao.scale.set(sc, sc, 1);
+        group.add(ao);
+      }
 
       if (collide && meta.r >= 0.24 && meta.h >= 0.35) {
         colliders.push({

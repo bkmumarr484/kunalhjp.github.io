@@ -2,7 +2,7 @@
 <html lang="en">
 <head>
   <meta charset="UTF-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover">
   <title>HIDE &amp; HUNT — 3D Multiplayer Prop Hunt | kunalhjp.in</title>
   <meta name="description" content="Transform into detailed 3D household objects across 5 vibrant maps or hunt disguised players as a Seeker. Solo AI Practice, Private Rooms & WebRTC Voice Chat.">
   <meta name="theme-color" content="#0b111a">
@@ -135,19 +135,20 @@
     <div class="hud-room" id="hudRoom">Living Room</div>
 
     <div class="hud-right-top">
+      <button type="button" class="hud-chip" id="hudTouchBtn" title="Show/Hide Mobile Touch Controls">📱 Touch</button>
       <button type="button" class="hud-chip" id="hudMicBtn" title="Mute / Unmute Mic (V for PTT)">🎤 Mic Off</button>
       <button type="button" class="hud-chip" id="hudCamBtn" title="Toggle First/Third Person (C)">🎥 TPS</button>
       <button type="button" class="hud-chip" id="hudPauseBtn" title="Pause / Menu (Esc)">⏸ Menu</button>
     </div>
 
     <div id="crosshair"></div>
-    <div id="targetPrompt">Press [E] to become Chair</div>
-    <div id="pointerHint">Click viewport to lock mouse look • [Esc] Pause</div>
+    <div id="targetPrompt">Tap any item to transform!</div>
+    <div id="pointerHint">Tap/click any 3D item to transform • Drag to look</div>
 
     <div class="hud-bottom">
       <div class="hud-stat">
         <small id="hudRoleLabel">HIDER</small>
-        <strong id="hudMainStat">100 HP</strong>
+        <strong id="hudMainStat">Human</strong>
         <div class="hp-bar"><span id="hudHpFill" style="width:100%;"></span></div>
       </div>
       <div class="hud-abilities" id="hudAbilities"></div>
@@ -165,9 +166,11 @@
   <!-- Mobile Controls -->
   <div id="mobileControls">
     <div class="joy-base" id="joyBase"><div class="joy-knob" id="joyKnob"></div></div>
+    <div class="touch-tip" id="touchTip">👆 Tap any 3D object to transform!</div>
     <div class="touch-btns">
-      <button type="button" class="t-btn" id="tBtnAction">🔄<br>PROP</button>
+      <button type="button" class="t-btn" id="tBtnAction">🔄<br>PROPS</button>
       <button type="button" class="t-btn" id="tBtnLock">🔒<br>LOCK</button>
+      <button type="button" class="t-btn" id="tBtnTaunt">🎵<br>TAUNT</button>
       <button type="button" class="t-btn" id="tBtnJump">⬆<br>JUMP</button>
       <button type="button" class="t-btn shoot" id="tBtnMain">🎯<br>USE</button>
     </div>
@@ -373,8 +376,9 @@
     </div>
   </div>
 
-  <!-- Vendor Three.js (already bundled in repository — zero external CDN dependency) -->
+  <!-- Vendor Three.js (bundled) + PeerJS (zero-server online rooms & WebRTC voice) -->
   <script src="../cosmic-racer/vendor/three.min.js"></script>
+  <script src="https://unpkg.com/peerjs@1.5.4/dist/peerjs.min.js"></script>
   <script src="js/config.js"></script>
   <script src="js/textures.js"></script>
   <script src="js/audio.js"></script>

@@ -136,7 +136,8 @@ window.HHConfig = (function () {
       cameraMode: 'tps', // tps | fps
       pushToTalk: false,
       voiceMode: 'proximity',
-      fov: 68
+      fov: 68,
+      touchControls: 'auto' // auto | on | off
     };
     try {
       const saved = JSON.parse(localStorage.getItem('hh_settings') || '{}');
@@ -155,6 +156,9 @@ window.HHConfig = (function () {
     AVATAR_COLORS,
     DEFAULTS,
     INITIAL_ROOM: initialRoom,
+    PEER_PREFIX: 'kunalhjp-hh-v2',
+    PUBLIC_LOBBY_SLOTS: 6,
+    AUTO_START_SEC: 5,
     ICE_SERVERS: [
       { urls: 'stun:stun.l.google.com:19302' },
       { urls: 'stun:stun1.l.google.com:19302' },

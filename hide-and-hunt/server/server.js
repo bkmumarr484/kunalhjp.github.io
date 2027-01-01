@@ -186,7 +186,24 @@ function swapTeams(room) {
 setInterval(() => {
   rooms.forEach((room, code) => {
     if (room.players.size === 0) { rooms.delete(code); return; }
-    if (room.phase === 'prep') {
+    if (room.phase === 'lobby' && room.isPublic) {
+      if (room.players.size >= 2) {
+        if (room.autoStartLeft === undefined || room.autoStartLeft === null) {
+          room.autoStartLeft = 5;
+          broadcast(room, { type: 'notice', text: '2 players matched! Match starting in 5s…' });
+        } else {
+          room.autoStartLeft -= 1;
+        }
+        if (room.autoStartLeft <= 0) {
+          room.autoStartLeft = null;
+          startMatch(room);
+        } else {
+          broadcastRoom(room);
+        }
+      } else {
+        room.autoStartLeft = null;
+      }
+    } else if (room.phase === 'prep') {
       room.timeLeft -= 1;
       if (room.timeLeft <= 0) {
         room.phase = 'hunt';

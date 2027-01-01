@@ -608,53 +608,93 @@ select option { background: #101827; color: #f8fafc; }
   display: none;
   pointer-events: none;
 }
-body.is-touch #mobileControls.active { display: block; }
+body.show-touch #mobileControls.active { display: block; }
+.touch-tip {
+  position: absolute;
+  top: 96px;
+  left: 50%;
+  transform: translateX(-50%);
+  background: rgba(12, 22, 36, 0.72);
+  border: 1px solid rgba(45, 212, 191, 0.45);
+  color: #ccfbf1;
+  padding: 5px 14px;
+  border-radius: 999px;
+  font-size: 0.72rem;
+  font-weight: 700;
+  white-space: nowrap;
+  pointer-events: none;
+}
 .joy-base {
   position: absolute;
-  bottom: 28px; left: 26px;
-  width: 118px; height: 118px;
+  bottom: max(26px, env(safe-area-inset-bottom));
+  left: max(22px, env(safe-area-inset-left));
+  width: 126px; height: 126px;
   border-radius: 50%;
-  background: rgba(255, 255, 255, 0.1);
-  border: 2px solid rgba(255, 255, 255, 0.28);
+  background: rgba(255, 255, 255, 0.11);
+  border: 2px solid rgba(255, 255, 255, 0.32);
+  backdrop-filter: blur(6px);
   pointer-events: auto;
   touch-action: none;
 }
 .joy-knob {
   position: absolute;
   top: 50%; left: 50%;
-  width: 48px; height: 48px;
-  margin: -24px 0 0 -24px;
+  width: 52px; height: 52px;
+  margin: -26px 0 0 -26px;
   border-radius: 50%;
-  background: rgba(245, 158, 11, 0.85);
-  box-shadow: 0 4px 16px rgba(0, 0, 0, 0.4);
+  background: linear-gradient(135deg, #fbbf24, #f59e0b);
+  box-shadow: 0 6px 18px rgba(0, 0, 0, 0.45);
+  transition: box-shadow 0.15s;
 }
+.joy-base.sprinting { border-color: #fbbf24; box-shadow: 0 0 18px rgba(245, 158, 11, 0.45); }
 .touch-btns {
   position: absolute;
-  bottom: 26px; right: 20px;
+  bottom: max(22px, env(safe-area-inset-bottom));
+  right: max(18px, env(safe-area-inset-right));
   display: grid;
-  grid-template-columns: repeat(2, 62px);
-  gap: 10px;
+  grid-template-columns: repeat(3, 58px);
+  gap: 9px;
   pointer-events: auto;
 }
 .t-btn {
-  width: 62px; height: 62px;
+  width: 58px; height: 58px;
   border-radius: 50%;
-  border: 1px solid rgba(255, 255, 255, 0.34);
-  background: rgba(14, 22, 36, 0.72);
+  border: 1px solid rgba(255, 255, 255, 0.36);
+  background: rgba(14, 22, 36, 0.78);
+  backdrop-filter: blur(8px);
   color: #fff;
-  font-size: 0.7rem; font-weight: 800;
+  font-size: 0.62rem; font-weight: 800; line-height: 1.15;
   display: flex; flex-direction: column; align-items: center; justify-content: center;
   touch-action: none;
+  cursor: pointer;
 }
-.t-btn.shoot { background: rgba(245, 158, 11, 0.85); color: #151008; }
+.t-btn:active { transform: scale(0.92); }
+.t-btn.shoot {
+  grid-column: span 2;
+  width: 100%;
+  border-radius: 999px;
+  background: linear-gradient(135deg, #fbbf24, #f97316);
+  color: #151008;
+  border-color: rgba(255, 232, 180, 0.65);
+  box-shadow: 0 8px 22px rgba(245, 158, 11, 0.4);
+  font-size: 0.74rem;
+}
 
-@media (max-width: 720px) {
-  #screen-menu { justify-content: flex-end; padding: 20px; background: linear-gradient(0deg, rgba(9, 14, 24, 0.9) 0%, rgba(9, 14, 24, 0.4) 60%, transparent 100%); }
-  .menu-buttons { grid-template-columns: 1fr; }
+@media (max-width: 780px) {
+  #screen-menu { justify-content: flex-end; padding: 18px; background: linear-gradient(0deg, rgba(9, 14, 24, 0.92) 0%, rgba(9, 14, 24, 0.46) 62%, transparent 100%); }
+  .menu-buttons { grid-template-columns: 1fr 1fr; }
+  .menu-title { font-size: 2.35rem; }
   .grid-2, .grid-3 { grid-template-columns: 1fr; }
-  .hud-bottom { bottom: 8px; gap: 6px; }
-  .hud-stat { min-width: 82px; padding: 7px 10px; }
-  .abil-btn { min-width: 54px; padding: 6px; font-size: 0.6rem; }
+  .hud-top { padding: 6px 12px; gap: 7px; }
+  .hud-timer { font-size: 1.02rem; }
+  .hud-right-top { top: 62px; right: 10px; gap: 5px; }
+  .hud-chip { padding: 6px 9px; font-size: 0.66rem; }
+  .hud-room { top: 52px; font-size: 0.64rem; }
+  .hud-bottom { bottom: 10px; gap: 6px; }
+  .hud-stat { min-width: 78px; padding: 6px 10px; }
+  .hud-stat strong { font-size: 0.92rem; }
+  .abil-btn { min-width: 48px; padding: 6px 5px; font-size: 0.56rem; }
   #pointerHint { display: none; }
-  body.is-touch .hud-bottom { bottom: 162px; }
+  body.show-touch .hud-bottom { bottom: 162px; }
+  body.show-touch .hud-abilities { display: none; }
 }
