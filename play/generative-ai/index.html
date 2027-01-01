@@ -4,7 +4,7 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
 <title>Generative AI — Image Generator | kunalhjp.in</title>
-<meta name="description" content="Prompt likho, AI image banao — realistic photo, anime, 3D cartoon, poster, logo aur bahut kuch. Free, bina kisi limit ke.">
+<meta name="description" content="Prompt likho, AI image banao — realistic photo, anime, 3D cartoon, poster, logo aur bahut kuch. Free image generator.">
 <style>
 :root{
   --bg:#070b1d;--card:#111936;--card2:#18224a;--text:#eef2ff;--muted:#a8b3d9;
@@ -95,6 +95,21 @@ textarea#prompt::placeholder{color:#6d79a8}
 }
 .seed-row input[type=text]:focus{border-color:var(--purple)}
 .generate-row{display:flex;gap:12px;margin-top:24px;flex-wrap:wrap}
+/* ---------- queue note + token settings ---------- */
+.queue-note{display:none;margin-top:18px;padding:14px 16px;border-radius:14px;line-height:1.6;
+  background:rgba(245,158,11,.12);border:1px solid rgba(245,158,11,.45);color:#fde68a;font-size:.95rem}
+.queue-note.show{display:block}
+.queue-note b{color:#fff}
+.queue-note button{float:right;background:none;border:0;color:#fde68a;font-size:1.05rem;cursor:pointer;font-weight:800}
+.settings-panel h2{font-size:1.2rem;margin-bottom:8px}
+.settings-panel p,.settings-panel li{color:var(--muted);line-height:1.65;font-size:.95rem}
+.settings-panel ol{margin:10px 0 14px 20px}
+.settings-panel a{color:var(--cyan);font-weight:700}
+.token-row{display:flex;gap:10px;flex-wrap:wrap;margin-top:12px}
+.token-row input{flex:1;min-width:220px;padding:12px 14px;border-radius:12px;background:rgba(7,11,29,.75);
+  border:1.5px solid var(--border);color:var(--text);font:inherit;outline:none}
+.token-row input:focus{border-color:var(--purple)}
+#tokenStatus{margin-top:12px;font-weight:700;color:var(--text)}
 /* ---------- result ---------- */
 #resultSection{display:none;margin-top:26px}
 #resultSection.show{display:block}
@@ -168,10 +183,10 @@ footer b{color:var(--text)}
   <a class="back" href="../">&larr; Play par wapas</a>
 
   <div class="hero">
-    <span class="badge">🎨 GENERATIVE AI · FREE · NO LIMIT</span>
+    <span class="badge">🎨 GENERATIVE AI · FREE</span>
     <h1>Generative AI</h1>
     <p class="lead">Jo mann me hai, wo likho — <b>AI waisi hi image bana dega.</b>
-    Realistic photo, anime, 3D cartoon, poster, logo… koi daily limit nahi, koi style lock nahi.</p>
+    Realistic photo, anime, 3D cartoon, poster, logo… saare styles free hain.</p>
   </div>
 
   <div class="panel">
@@ -228,9 +243,36 @@ footer b{color:var(--text)}
     </div>
   </div>
 
+  <div class="panel settings-panel" id="tokenSettings">
+    <h2>🔑 Unlimited / fast chahiye?</h2>
+    <p>Bina token ke free service <b style="color:var(--text)">45 second me 1 image</b> deti hai, isliye app line (queue) lagata hai.
+    Apna free Pollinations token laga do to images fast banengi — har image ke beech sirf ~3 second ka gap rahega.</p>
+    <ol>
+      <li><a href="https://enter.pollinations.ai" target="_blank" rel="noopener noreferrer">enter.pollinations.ai</a> kholo</li>
+      <li>Free account banao / login karo</li>
+      <li>Wahan se apna token copy karo</li>
+      <li>Neeche paste karke “Token save karo” dabao</li>
+    </ol>
+    <p>Token sirf <b style="color:var(--text)">tumhare is browser</b> me save hota hai aur sirf Pollinations ko image banane ke liye jata hai.
+    Token kisi ke saath share mat karo.</p>
+    <div class="token-row">
+      <input type="password" id="tokenInput" autocomplete="off" placeholder="Apna Pollinations token yahan paste karo">
+      <button class="btn" id="saveTokenBtn" type="button">💾 Token save karo</button>
+      <button class="btn danger" id="clearTokenBtn" type="button" style="display:none">Token hatao</button>
+    </div>
+    <p id="tokenStatus"></p>
+  </div>
+
   <section id="resultSection" aria-live="polite">
-    <div class="result-head">
+    <div class="queue-note" id="queueNote">
+      <button type="button" id="queueNoteClose" aria-label="Band karo">✕</button>
+      🕐 <b>Line kyun lagi hai?</b> Free service 45 second me 1 image deti hai.
+      Isliye images ek-ek karke line me banti hain, taaki “Free limit reached” wala banner na aaye.
+      Fast chahiye to upar apna free token laga do.
+    </div>
+    <div class="result-head" style="margin-top:16px">
       <h2>🖼️ Tumhari image</h2>
+      <button class="btn small danger" id="cancelQueueBtn" type="button" style="display:none">✋ Line cancel karo</button>
       <button class="btn small" id="againBtn" type="button">🔄 Ek aur banao</button>
       <button class="btn small" id="copyPromptBtn" type="button">📋 Prompt copy karo</button>
     </div>
@@ -247,9 +289,10 @@ footer b{color:var(--text)}
 
   <footer>
     <b>Generative AI</b> · kunalhjp.in<br>
-    Images <b>Pollinations AI</b> ki free service se banti hain — is app me koi limit nahi hai,
-    lekin free service kabhi-kabhi slow ya busy ho sakti hai. Aisa ho to thodi der ruk ke dobara try karo.<br>
-    History sirf tumhare is browser me save hoti hai.
+    Images <b>Pollinations AI</b> ki free service se banti hain. Bina token ke free service
+    <b>45 second me 1 image</b> deti hai, isliye app images ko line (queue) me ek-ek karke banata hai
+    taaki limit wala banner na aaye. Apna free token laga do to gap ~3 second ho jata hai aur images fast banti hain.<br>
+    History aur token sirf tumhare is browser me save hote hain.
   </footer>
 </div>
 
@@ -321,6 +364,63 @@ var SURPRISES = [
 var HISTORY_KEY = "genai-history-v1";
 var HISTORY_CAP = 40;
 var ENHANCE_WORDS = "highly detailed, high quality, sharp focus, beautiful composition";
+var QUEUE_GAP_ANON_MS = 46000;   /* free anonymous: 1 image / 45s, 1s safety */
+var QUEUE_GAP_TOKEN_MS = 3000;   /* apna token ho to fast */
+var LAST_REQUEST_KEY = "genai-last-request-v1";
+var TOKEN_KEY = "genai-pollinations-token-v1";
+var QUEUE_EXPLAINED_KEY = "genai-queue-explained-v1";
+function defaultStore(){ try{ return window.localStorage; }catch(e){ return null; } }
+function storeGet(store, key){
+  try{ var s = store || defaultStore(); return s ? s.getItem(key) : null; }catch(e){ return null; }
+}
+function storeSet(store, key, value){
+  try{ var s = store || defaultStore(); if(s) s.setItem(key, value); }catch(e){}
+}
+function storeRemove(store, key){
+  try{ var s = store || defaultStore(); if(s) s.removeItem(key); }catch(e){}
+}
+function getToken(store){
+  var t = storeGet(store, TOKEN_KEY);
+  return t ? String(t).trim() : "";
+}
+function setToken(store, token){
+  var t = String(token || "").trim();
+  if(t) storeSet(store, TOKEN_KEY, t); else storeRemove(store, TOKEN_KEY);
+  return t;
+}
+function clearToken(store){ storeRemove(store, TOKEN_KEY); }
+function gapForToken(token){ return token ? QUEUE_GAP_TOKEN_MS : QUEUE_GAP_ANON_MS; }
+function currentGapMs(){ return gapForToken(getToken(null)); }
+function getLastRequest(store){
+  var v = Number(storeGet(store, LAST_REQUEST_KEY));
+  return isFinite(v) && v > 0 ? v : 0;
+}
+function setLastRequest(store, ts){ storeSet(store, LAST_REQUEST_KEY, String(ts)); }
+function waitMs(now, last, gap){
+  if(!last) return 0;
+  return Math.max(0, last + gap - now);
+}
+function countdownSeconds(target, now){
+  return Math.max(0, Math.ceil((target - now) / 1000));
+}
+function queueSchedule(now, last, count, gap){
+  var first = now + waitMs(now, last, gap), out = [];
+  for(var i=0;i<count;i++) out.push(first + i * gap);
+  return out;
+}
+function stripToken(url){
+  return String(url || "")
+    .replace(/([?&])token=[^&]*(&)?/g, function(m, p1, trail){
+      if(p1 === "?") return trail ? "?" : "";
+      return trail ? "&" : "";
+    })
+    .replace(/\?&/, "?").replace(/[?&]$/, "");
+}
+function applyToken(url, token){
+  if(!token) return url;
+  var clean = stripToken(url);
+  return clean + (clean.indexOf("?") >= 0 ? "&" : "?") + "token=" + encodeURIComponent(token);
+}
 
 /* ================= pure helpers (testable) ================= */
 function styleById(id){ for(var i=0;i<STYLES.length;i++) if(STYLES[i].id===id) return STYLES[i]; return STYLES[0]; }
@@ -332,12 +432,14 @@ function buildFullPrompt(prompt, styleId, enhance){
   if(enhance) parts.push(ENHANCE_WORDS);
   return parts.filter(Boolean).join(", ");
 }
-function buildUrl(fullPrompt, sizeId, seed, model){
+function buildUrl(fullPrompt, sizeId, seed, model, token){
   var s = sizeById(sizeId);
   return "https://image.pollinations.ai/prompt/" + encodeURIComponent(fullPrompt) +
     "?width=" + s.width + "&height=" + s.height +
     "&seed=" + encodeURIComponent(String(seed)) +
-    "&model=" + encodeURIComponent(model || "flux");
+    "&model=" + encodeURIComponent(model || "flux") +
+    "&referrer=kunalhjp.in" +
+    (token ? "&token=" + encodeURIComponent(token) : "");
 }
 function randomSeed(){ return Math.floor(Math.random()*1000000000); }
 function loadHistory(store){
@@ -366,7 +468,7 @@ function removeFromHistory(store, id){
 /* ================= state ================= */
 var state = {
   style:"photo", size:"square", model:"flux", count:1,
-  generating:false, genToken:0, lastRequest:null, results:[]
+  generating:false, genToken:0, lastRequest:null, results:[], queueCancel:false, queueTotal:0, waiting:false
 };
 function $(id){ return document.getElementById(id); }
 var toastTimer = null;
@@ -431,6 +533,71 @@ function setGenerating(on){
   $("generateBtn").disabled = on;
   $("generateBtn").textContent = on ? "⏳ Ban rahi hai…" : "🎨 Image Banao";
   $("cancelBtn").style.display = on ? "" : "none";
+  if(!on){ state.waiting = false; updateCancelQueueBtn(); }
+}
+function updateCancelQueueBtn(){
+  var btn = $("cancelQueueBtn"); if(!btn) return;
+  btn.style.display = (state.generating && (state.waiting || state.queueTotal > 1)) ? "" : "none";
+}
+function showQueueNoteOnce(){
+  if(storeGet(null, QUEUE_EXPLAINED_KEY)) return;
+  storeSet(null, QUEUE_EXPLAINED_KEY, "1");
+  var note = $("queueNote"); if(note) note.classList.add("show");
+}
+function sleep(ms){ return new Promise(function(resolve){ setTimeout(resolve, ms); }); }
+function setQueuedCard(index, seconds, gapMs){
+  var frame = $("frame-"+index); if(!frame) return;
+  var secsEl = $("queueSecs-"+index);
+  if(!secsEl){
+    frame.innerHTML =
+      '<div class="shimmer"></div>' +
+      '<div class="load-box"><span class="spin">🕐</span>' +
+      '<div class="big">Line me hai…</div>' +
+      '<div>Agli image <span class="elapsed">~<span id="queueSecs-'+index+'">0</span> second</span> me banegi.<br>' +
+      '<span id="queueWhy-'+index+'"></span></div></div>';
+    secsEl = $("queueSecs-"+index);
+  }
+  if(secsEl) secsEl.textContent = String(seconds);
+  var why = $("queueWhy-"+index);
+  if(why) why.textContent = gapMs > QUEUE_GAP_TOKEN_MS
+    ? "Free service 45 second me 1 image deti hai, isliye line lagayi hai taaki limit wala banner na aaye."
+    : "Token laga hai, isliye gap sirf ~3 second ka hai.";
+}
+function setLoadingCard(index){
+  var frame = $("frame-"+index); if(!frame) return;
+  frame.innerHTML =
+    '<div class="shimmer"></div>' +
+    '<div class="load-box"><span class="spin">🎨</span>' +
+    '<div class="big">AI image bana raha hai…</div>' +
+    '<div>Free service hai, kabhi-kabhi 20–60 second lag sakte hain.<br>' +
+    'Time: <span class="elapsed" id="elapsed-'+index+'">0</span> second</div>' +
+    '<div class="progress"><i id="prog-'+index+'"></i></div></div>';
+}
+function showCancelledCard(index){
+  var frame = $("frame-"+index); if(!frame) return;
+  frame.innerHTML = '<div class="err-box">' +
+    '<div class="big" style="color:var(--amber)">✋ Line se hata diya</div>' +
+    'Ye image queue se cancel ho gayi. Jab mann kare, dobara banao.</div>';
+  var meta = $("meta-"+index), actions = $("actions-"+index);
+  if(meta) meta.innerHTML = "";
+  if(actions) actions.innerHTML = "";
+}
+/* Ek request slot lo: pichhli request se gap pura hone tak countdown dikhao.
+   Slot milte hi last-request time save hota hai (reload par bhi gap banta hai). */
+async function waitForSlot(index, token){
+  state.waiting = true; updateCancelQueueBtn();
+  while(token === state.genToken && !state.queueCancel){
+    var gap = currentGapMs(), now = Date.now();
+    var wait = waitMs(now, getLastRequest(null), gap);
+    if(wait <= 0) break;
+    showQueueNoteOnce();
+    setQueuedCard(index, countdownSeconds(now + wait, now), gap);
+    await sleep(Math.min(250, wait));
+  }
+  state.waiting = false; updateCancelQueueBtn();
+  if(token !== state.genToken || state.queueCancel) return false;
+  setLastRequest(null, Date.now());
+  return true;
 }
 function loadImage(url, timeoutMs){
   return new Promise(function(resolve, reject){
@@ -449,11 +616,9 @@ function resultCardHtml(index){
   return '<div class="img-card" id="card-'+index+'">' +
     '<div class="img-frame" id="frame-'+index+'">' +
       '<div class="shimmer"></div>' +
-      '<div class="load-box"><span class="spin">🎨</span>' +
-      '<div class="big">AI image bana raha hai…</div>' +
-      '<div>Free service hai, kabhi-kabhi 20–60 second lag sakte hain.<br>' +
-      'Time: <span class="elapsed" id="elapsed-'+index+'">0</span> second</div>' +
-      '<div class="progress"><i id="prog-'+index+'"></i></div></div>' +
+      '<div class="load-box"><span class="spin">🕐</span>' +
+      '<div class="big">Line me hai…</div>' +
+      '<div>Bas shuru hone wali hai.</div></div>' +
     '</div>' +
     '<div class="img-meta" id="meta-'+index+'"></div>' +
     '<div class="img-actions" id="actions-'+index+'"></div>' +
@@ -507,39 +672,47 @@ function showResultCard(index, req, seed, url){
 }
 async function generateOne(index, req, seed, token){
   var fullPrompt = buildFullPrompt(req.prompt, req.style, req.enhance);
-  var started = Date.now();
-  var tick = setInterval(function(){
-    var el = $("elapsed-"+index), bar = $("prog-"+index);
-    var secs = Math.floor((Date.now()-started)/1000);
-    if(el) el.textContent = String(secs);
-    if(bar) bar.style.width = Math.min(92, 8 + secs*1.6) + "%";
-  }, 500);
-  var url = buildUrl(fullPrompt, req.size, seed, req.model);
-  try{
-    await loadImage(url, 90000);
-  }catch(firstErr){
-    if(token !== state.genToken){ clearInterval(tick); return; }
-    /* ek baar naye seed se khud retry */
-    seed = randomSeed();
-    url = buildUrl(fullPrompt, req.size, seed, req.model);
+  var curSeed = seed, url = "";
+  for(var attempt=0; attempt<2; attempt++){
+    if(token !== state.genToken) return false;
+    var acquired = await waitForSlot(index, token);
+    if(!acquired) return false;
+    setLoadingCard(index);
+    var started = Date.now();
+    var tick = setInterval(function(){
+      var el = $("elapsed-"+index), bar = $("prog-"+index);
+      var secs = Math.floor((Date.now()-started)/1000);
+      if(el) el.textContent = String(secs);
+      if(bar) bar.style.width = Math.min(92, 8 + secs*1.6) + "%";
+    }, 500);
+    url = buildUrl(fullPrompt, req.size, curSeed, req.model, getToken(null));
     try{
       await loadImage(url, 90000);
-    }catch(secondErr){
       clearInterval(tick);
-      if(token !== state.genToken) return;
+      break;
+    }catch(err){
+      clearInterval(tick);
+      if(token !== state.genToken) return false;
+      if(state.queueCancel){ showErrorCard(index, req, randomSeed()); return true; }
+      if(attempt === 0){
+        /* ek baar naye seed se retry — wo bhi line/gap ke baad hi jayegi */
+        curSeed = randomSeed();
+        setQueuedCard(index, Math.ceil(currentGapMs()/1000), currentGapMs());
+        continue;
+      }
       showErrorCard(index, req, randomSeed());
-      return;
+      return true;
     }
   }
-  clearInterval(tick);
-  if(token !== state.genToken) return;
-  showResultCard(index, req, seed, url);
+  if(token !== state.genToken) return false;
+  showResultCard(index, req, curSeed, url);
   addToHistory(null, {
-    id: Date.now() + "-" + index + "-" + seed,
+    id: Date.now() + "-" + index + "-" + curSeed,
     prompt: req.prompt, style: req.style, size: req.size, model: req.model,
-    enhance: !!req.enhance, seed: seed, url: url, ts: Date.now()
+    enhance: !!req.enhance, seed: curSeed, url: stripToken(url), ts: Date.now()
   });
   renderHistory();
+  return true;
 }
 async function generate(opts){
   var prompt = (opts && opts.prompt !== undefined ? opts.prompt : $("prompt").value).trim();
@@ -565,7 +738,11 @@ async function generate(opts){
   }
   state.lastRequest = req;
   var token = ++state.genToken;
+  state.queueCancel = false;
+  state.queueTotal = req.count;
   setGenerating(true);
+  updateCancelQueueBtn();
+  if(req.count > 1) showQueueNoteOnce();
   var section = $("resultSection");
   section.classList.add("show");
   var grid = $("resultGrid");
@@ -573,15 +750,31 @@ async function generate(opts){
   grid.innerHTML = "";
   for(var i=0;i<req.count;i++) grid.innerHTML += resultCardHtml(i);
   section.scrollIntoView({behavior:"smooth", block:"start"});
-  var jobs = [];
+  /* Sequential queue: ek ke baad ek, gap ke saath — limit banner nahi aayega */
   for(var j=0;j<req.count;j++){
-    jobs.push(generateOne(j, req, j===0 ? baseSeed : randomSeed(), token));
+    if(token !== state.genToken) return;
+    var done = await generateOne(j, req, j===0 ? baseSeed : randomSeed(), token);
+    if(token !== state.genToken) return;
+    if(!done){
+      for(var k=j;k<req.count;k++) showCancelledCard(k);
+      break;
+    }
   }
-  try{ await Promise.all(jobs); }catch(e){}
-  if(token === state.genToken) setGenerating(false);
+  if(token === state.genToken){
+    state.queueTotal = 0;
+    setGenerating(false);
+  }
+}
+function cancelQueue(){
+  if(!state.generating) return;
+  state.queueCancel = true;
+  updateCancelQueueBtn();
+  toast("Line cancel ho gayi — jo image ban rahi hai, wo puri hogi");
 }
 function cancelGeneration(){
   state.genToken++;
+  state.queueCancel = false;
+  state.queueTotal = 0;
   setGenerating(false);
   var grid = $("resultGrid");
   grid.innerHTML = '<div class="img-card"><div class="err-box">' +
@@ -650,7 +843,7 @@ function renderHistory(){
     card.type = "button"; card.className = "hist-item";
     card.title = "Tap karke bada dekho";
     var img = document.createElement("img");
-    img.src = item.url; img.alt = item.prompt; img.loading = "lazy";
+    img.src = applyToken(item.url, getToken(null)); img.alt = item.prompt; img.loading = "lazy";
     var cap = document.createElement("div");
     cap.className = "hp";
     cap.textContent = item.prompt + " · " + styleById(item.style).label;
@@ -685,14 +878,43 @@ function openHistoryItem(item){
   var req = {prompt:item.prompt, style:state.style, size:state.size,
              model:state.model, enhance:!!item.enhance, count:1};
   state.lastRequest = req;
-  showResultCard(0, req, item.seed, item.url);
+  showResultCard(0, req, item.seed, applyToken(item.url, getToken(null)));
   section.scrollIntoView({behavior:"smooth", block:"start"});
   toast("Purani image khul gayi — seed bhi set kar diya 🌱");
 }
 
 /* ================= wire up ================= */
+function renderTokenStatus(){
+  var has = !!getToken(null);
+  $("tokenStatus").textContent = has
+    ? "✅ Token save hai — images fast banengi (har image ke beech ~3 second ka gap). Token sirf is browser me hai."
+    : "Abhi token nahi hai — free mode chal raha hai: 45 second me 1 image, line apne aap lagti hai.";
+  $("clearTokenBtn").style.display = has ? "" : "none";
+  $("tokenInput").placeholder = has
+    ? "Token save hai — badalna ho to naya token paste karo"
+    : "Apna Pollinations token yahan paste karo";
+}
 function init(){
   renderAllChips();
+  renderTokenStatus();
+  $("saveTokenBtn").addEventListener("click", function(){
+    var val = $("tokenInput").value.trim();
+    if(!val){ toast("Pehle token paste karo 🔑"); $("tokenInput").focus(); return; }
+    setToken(null, val);
+    $("tokenInput").value = "";
+    renderTokenStatus();
+    toast("Token save ho gaya — ab images fast banengi ⚡");
+  });
+  $("clearTokenBtn").addEventListener("click", function(){
+    clearToken(null);
+    $("tokenInput").value = "";
+    renderTokenStatus();
+    toast("Token hata diya — free mode (45 second me 1 image) wapas");
+  });
+  $("cancelQueueBtn").addEventListener("click", cancelQueue);
+  $("queueNoteClose").addEventListener("click", function(){
+    $("queueNote").classList.remove("show");
+  });
   renderExamples();
   renderHistory();
   updateCharCount();
@@ -752,7 +974,12 @@ if(typeof window !== "undefined"){
     buildFullPrompt:buildFullPrompt, buildUrl:buildUrl,
     loadHistory:loadHistory, saveHistory:saveHistory,
     addToHistory:addToHistory, removeFromHistory:removeFromHistory,
-    HISTORY_CAP:HISTORY_CAP, state:state
+    HISTORY_CAP:HISTORY_CAP, state:state,
+    QUEUE_GAP_ANON_MS:QUEUE_GAP_ANON_MS, QUEUE_GAP_TOKEN_MS:QUEUE_GAP_TOKEN_MS,
+    getToken:getToken, setToken:setToken, clearToken:clearToken,
+    gapForToken:gapForToken, getLastRequest:getLastRequest, setLastRequest:setLastRequest,
+    waitMs:waitMs, countdownSeconds:countdownSeconds, queueSchedule:queueSchedule,
+    stripToken:stripToken, applyToken:applyToken
   };
 }
 </script>
