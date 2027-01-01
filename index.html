@@ -46,6 +46,7 @@
       <nav class="nav-links" aria-label="Primary navigation">
         <a href="#orrery" class="nav-link">Orbits</a>
         <a href="#atlas" class="nav-link">Atlas</a>
+        <a href="#systems" class="nav-link">Systems</a>
         <a href="#calculator" class="nav-link">Gravity</a>
         <a href="play/" class="nav-link nav-link-play">Play</a>
         <a href="#about" class="nav-link">About</a>
@@ -71,6 +72,7 @@
     <a href="#hero">Showcase</a>
     <a href="#orrery">Orbits</a>
     <a href="#atlas">Atlas</a>
+    <a href="#systems">Star Systems</a>
     <a href="#calculator">Gravity Lab</a>
     <a href="play/">Play Games</a>
     <a href="#about">About</a>
@@ -123,12 +125,18 @@
         <div class="hero-visual">
           <div class="planet-orbit-guide" aria-hidden="true"></div>
           <div class="planet-parallax" id="planetParallax">
-            <div class="planet-float" id="planetFloat">
+            <div class="planet-float" id="planetFloat" role="button" tabindex="0" aria-label="Tap planet to toggle orbiting moons">
               <div class="planet-halo" aria-hidden="true"></div>
               <div class="uranus-ring" id="uranusRing" aria-hidden="true"></div>
               <img class="planet-img" id="heroPlanetImg" src="assets/planets/earth.webp" alt="Earth photograph" width="900" height="900" decoding="async">
             </div>
+            <div class="moon-orbit-layer" id="heroMoonLayer" aria-label="Orbiting moons"></div>
           </div>
+
+          <button type="button" class="hero-moon-hint" id="heroMoonHint" aria-pressed="false">
+            <span class="moon-hint-dot" aria-hidden="true"></span>
+            <span id="heroMoonHintText">Tap planet to orbit moons</span>
+          </button>
 
           <div class="stage-arrows" aria-label="Switch planets">
             <button type="button" class="arrow-btn" id="prevPlanetBtn" aria-label="Previous planet">←</button>
@@ -196,6 +204,23 @@
         </div>
 
         <div class="atlas-grid" id="atlasGrid"></div>
+      </div>
+    </section>
+
+    <!-- Nearest Star Systems (4K HDR Interstellar Gallery) -->
+    <section class="section systems-section" id="systems">
+      <div class="container">
+        <div class="section-header reveal">
+          <div>
+            <div class="section-label">Interstellar Neighbors • 4K HDR</div>
+            <h2 class="section-title">Nearest <em>star systems</em></h2>
+          </div>
+          <p class="section-sub">
+            Beyond our solar neighborhood lie alien suns and rocky worlds — captured and visualized by NASA, ESA Hubble, JWST &amp; ESO. Select any system to inspect it in full detail.
+          </p>
+        </div>
+
+        <div class="systems-grid" id="systemsGrid"></div>
       </div>
     </section>
 
@@ -327,7 +352,12 @@
 
       <div class="modal-layout">
         <div class="modal-visual">
-          <img id="modalImg" src="assets/planets/earth.webp" alt="">
+          <div class="modal-planet-stage" id="modalPlanetStage">
+            <img id="modalImg" src="assets/planets/earth.webp" alt="">
+            <div class="moon-orbit-layer is-visible" id="modalMoonLayer" aria-label="Orbiting moons"></div>
+          </div>
+          <div class="modal-moon-pills" id="modalMoonPills" aria-label="Select a moon to inspect"></div>
+          <div class="modal-moon-detail" id="modalMoonDetail" hidden></div>
           <div class="modal-credit" id="modalCredit"></div>
         </div>
 
@@ -354,6 +384,50 @@
       </div>
     </div>
   </div>
+
+  <!-- Nearest Star System Deep-Dive Modal -->
+  <div class="modal-backdrop" id="systemModal" role="dialog" aria-modal="true" aria-hidden="true" aria-labelledby="sysModalTitle">
+    <div class="modal-sheet system-modal-sheet">
+      <button type="button" class="modal-close" id="sysModalCloseBtn" aria-label="Close star system details">×</button>
+
+      <div class="system-modal-hero">
+        <img id="sysModalImg" src="" alt="">
+        <div class="system-modal-badge" id="sysModalBadge"></div>
+      </div>
+
+      <div class="system-modal-body">
+        <div class="modal-kicker" id="sysModalKicker"></div>
+        <h3 class="modal-title" id="sysModalTitle"></h3>
+        <p class="modal-tagline" id="sysModalTagline"></p>
+        <p class="modal-desc" id="sysModalDesc"></p>
+
+        <div class="modal-stats-grid" id="sysModalStatsGrid"></div>
+
+        <div class="modal-fact" id="sysModalFact"></div>
+        <div class="modal-credit system-modal-credit" id="sysModalCredit"></div>
+
+        <div class="modal-nav">
+          <button type="button" class="btn-ghost" id="sysModalPrevBtn">← Previous System</button>
+          <button type="button" class="btn-ghost" id="sysModalNextBtn">Next System →</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Floating Moon Inspector Card (Hero Stage) -->
+  <aside class="moon-info-card" id="heroMoonCard" role="dialog" aria-label="Moon details" aria-hidden="true">
+    <button type="button" class="moon-card-close" id="heroMoonCardClose" aria-label="Close moon card">×</button>
+    <div class="moon-card-head">
+      <span class="moon-card-orb" id="heroMoonOrb" aria-hidden="true"></span>
+      <div>
+        <div class="moon-card-parent" id="heroMoonParent"></div>
+        <h4 class="moon-card-name" id="heroMoonName"></h4>
+      </div>
+    </div>
+    <div class="moon-card-type" id="heroMoonType"></div>
+    <div class="moon-card-stats" id="heroMoonStats"></div>
+    <p class="moon-card-fact" id="heroMoonFact"></p>
+  </aside>
 
   <!-- Toast Notification -->
   <div class="toast" id="toast" role="status" aria-live="polite"></div>

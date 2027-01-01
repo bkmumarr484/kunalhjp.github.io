@@ -282,6 +282,394 @@
     }
   ];
 
+  // Real astronomical moon profiles (displayed when tapping a planet & inside modals)
+  const PLANET_MOONS = {
+    mercury: [],
+    venus: [],
+    earth: [
+      {
+        name: 'Moon (Luna)',
+        type: 'Natural Satellite',
+        diameter: '3,474 km',
+        distance: '384,400 km',
+        period: '27.3 days',
+        discovered: 'Ancient',
+        color: '#d8dde6',
+        size: 18,
+        orbitRx: 0.62,
+        orbitRy: 0.25,
+        speed: 0.65,
+        phase: 0.8,
+        fact: 'Earth’s Moon is tidally locked so the same face always points toward us, while its gravity drives ocean tides.'
+      }
+    ],
+    mars: [
+      {
+        name: 'Phobos',
+        type: 'Irregular Rocky Moon',
+        diameter: '22.5 km',
+        distance: '9,376 km',
+        period: '7h 39m',
+        discovered: '1877 (Asaph Hall)',
+        color: '#b89f8d',
+        size: 13,
+        orbitRx: 0.56,
+        orbitRy: 0.22,
+        speed: 1.15,
+        phase: 0.4,
+        fact: 'Phobos orbits Mars faster than Mars rotates, rising in the west and setting in the east twice every Martian day.'
+      },
+      {
+        name: 'Deimos',
+        type: 'Irregular Rocky Moon',
+        diameter: '12.4 km',
+        distance: '23,463 km',
+        period: '30h 18m',
+        discovered: '1877 (Asaph Hall)',
+        color: '#cfc0b2',
+        size: 11,
+        orbitRx: 0.72,
+        orbitRy: 0.30,
+        speed: 0.58,
+        phase: 3.1,
+        fact: 'Deimos is one of the smallest known moons in the solar system and is slowly spiraling away from Mars.'
+      }
+    ],
+    jupiter: [
+      {
+        name: 'Io',
+        type: 'Volcanic Galilean Moon',
+        diameter: '3,643 km',
+        distance: '421,700 km',
+        period: '1.77 days',
+        discovered: '1610 (Galileo)',
+        color: '#e8c45b',
+        size: 14,
+        orbitRx: 0.56,
+        orbitRy: 0.21,
+        speed: 1.05,
+        phase: 0.2,
+        fact: 'Io is the most volcanically active world in the solar system, with over 400 active volcanoes fueled by tidal flexing.'
+      },
+      {
+        name: 'Europa',
+        type: 'Icy Ocean Moon',
+        diameter: '3,122 km',
+        distance: '671,034 km',
+        period: '3.55 days',
+        discovered: '1610 (Galileo)',
+        color: '#c9d7e6',
+        size: 13,
+        orbitRx: 0.65,
+        orbitRy: 0.26,
+        speed: 0.76,
+        phase: 1.9,
+        fact: 'Beneath Europa’s fractured ice shell lies a vast saltwater ocean holding twice as much water as all of Earth’s oceans.'
+      },
+      {
+        name: 'Ganymede',
+        type: 'Largest Moon in Solar System',
+        diameter: '5,268 km',
+        distance: '1,070,400 km',
+        period: '7.15 days',
+        discovered: '1610 (Galileo)',
+        color: '#b7afa1',
+        size: 17,
+        orbitRx: 0.75,
+        orbitRy: 0.31,
+        speed: 0.52,
+        phase: 3.6,
+        fact: 'Larger than the planet Mercury, Ganymede is the only moon known to generate its own intrinsic magnetic field.'
+      },
+      {
+        name: 'Callisto',
+        type: 'Ancient Cratered Moon',
+        diameter: '4,821 km',
+        distance: '1,882,700 km',
+        period: '16.69 days',
+        discovered: '1610 (Galileo)',
+        color: '#8f8b85',
+        size: 15,
+        orbitRx: 0.84,
+        orbitRy: 0.36,
+        speed: 0.36,
+        phase: 5.1,
+        fact: 'Callisto has the oldest, most heavily cratered surface of any known body in our solar system.'
+      }
+    ],
+    saturn: [
+      {
+        name: 'Mimas',
+        type: 'Inner Icy Moon',
+        diameter: '396 km',
+        distance: '185,540 km',
+        period: '22h 37m',
+        discovered: '1789 (W. Herschel)',
+        color: '#cfd5dc',
+        size: 11,
+        orbitRx: 0.58,
+        orbitRy: 0.22,
+        speed: 1.1,
+        phase: 0.7,
+        fact: 'Dominated by the giant Herschel crater, Mimas looks remarkably like the Death Star from science fiction.'
+      },
+      {
+        name: 'Enceladus',
+        type: 'Cryovolcanic Moon',
+        diameter: '504 km',
+        distance: '238,040 km',
+        period: '1.37 days',
+        discovered: '1789 (W. Herschel)',
+        color: '#eef5ff',
+        size: 12,
+        orbitRx: 0.67,
+        orbitRy: 0.27,
+        speed: 0.84,
+        phase: 2.3,
+        fact: 'Enceladus blasts giant icy geysers into space from a warm subsurface ocean — a prime target for astrobiology.'
+      },
+      {
+        name: 'Rhea',
+        type: 'Second-Largest Saturn Moon',
+        diameter: '1,528 km',
+        distance: '527,108 km',
+        period: '4.52 days',
+        discovered: '1672 (G. Cassini)',
+        color: '#c7cbd0',
+        size: 13,
+        orbitRx: 0.76,
+        orbitRy: 0.31,
+        speed: 0.58,
+        phase: 4.1,
+        fact: 'Composed mostly of water ice, Rhea reflects light like fresh snow and hosts bright icy canyon cliffs.'
+      },
+      {
+        name: 'Titan',
+        type: 'Atmosphere-Rich Giant Moon',
+        diameter: '5,150 km',
+        distance: '1,221,870 km',
+        period: '15.95 days',
+        discovered: '1655 (C. Huygens)',
+        color: '#e6b16a',
+        size: 17,
+        orbitRx: 0.85,
+        orbitRy: 0.36,
+        speed: 0.38,
+        phase: 5.5,
+        fact: 'Titan is the only moon with a dense golden atmosphere and liquid methane lakes, rivers, and rainfall.'
+      }
+    ],
+    uranus: [
+      {
+        name: 'Miranda',
+        type: 'Inner Fractured Moon',
+        diameter: '472 km',
+        distance: '129,390 km',
+        period: '1.41 days',
+        discovered: '1948 (G. Kuiper)',
+        color: '#b8ced6',
+        size: 12,
+        orbitRx: 0.56,
+        orbitRy: 0.24,
+        speed: 1.0,
+        phase: 0.9,
+        fact: 'Miranda features Verona Rupes, a 20-km-tall ice cliff — the tallest known cliff in the solar system.'
+      },
+      {
+        name: 'Ariel',
+        type: 'Bright Icy Moon',
+        diameter: '1,158 km',
+        distance: '191,020 km',
+        period: '2.52 days',
+        discovered: '1851 (W. Lassell)',
+        color: '#d4e4ea',
+        size: 13,
+        orbitRx: 0.66,
+        orbitRy: 0.29,
+        speed: 0.76,
+        phase: 2.5,
+        fact: 'Ariel is the brightest of Uranus’s moons, etched with sweeping fault canyons and young smooth icy plains.'
+      },
+      {
+        name: 'Titania',
+        type: 'Largest Uranian Moon',
+        diameter: '1,578 km',
+        distance: '435,910 km',
+        period: '8.71 days',
+        discovered: '1787 (W. Herschel)',
+        color: '#b9cad1',
+        size: 15,
+        orbitRx: 0.76,
+        orbitRy: 0.33,
+        speed: 0.5,
+        phase: 4.0,
+        fact: 'Named after the fairy queen in Shakespeare’s play, Titania holds a giant rift canyon stretching 1,500 km.'
+      },
+      {
+        name: 'Oberon',
+        type: 'Outermost Major Moon',
+        diameter: '1,523 km',
+        distance: '583,520 km',
+        period: '13.46 days',
+        discovered: '1787 (W. Herschel)',
+        color: '#9fb0b8',
+        size: 14,
+        orbitRx: 0.85,
+        orbitRy: 0.37,
+        speed: 0.36,
+        phase: 5.4,
+        fact: 'Oberon’s dark, heavily cratered surface contains mysterious icy mountains rising 6 km above the horizon.'
+      }
+    ],
+    neptune: [
+      {
+        name: 'Proteus',
+        type: 'Irregular Dark Moon',
+        diameter: '420 km',
+        distance: '117,647 km',
+        period: '26h 54m',
+        discovered: '1989 (Voyager 2)',
+        color: '#8da1c4',
+        size: 12,
+        orbitRx: 0.58,
+        orbitRy: 0.23,
+        speed: 1.02,
+        phase: 0.6,
+        fact: 'Proteus is so dark it reflects only 6% of sunlight — making it nearly as dark as fresh soot.'
+      },
+      {
+        name: 'Triton',
+        type: 'Retrograde Captured World',
+        diameter: '2,707 km',
+        distance: '354,759 km',
+        period: '5.88 days (retrograde)',
+        discovered: '1846 (W. Lassell)',
+        color: '#c4d4ff',
+        size: 16,
+        orbitRx: 0.71,
+        orbitRy: 0.29,
+        speed: -0.62,
+        phase: 2.7,
+        fact: 'Triton orbits backwards around Neptune and erupts with nitrogen geysers — almost certainly a captured Kuiper Belt world.'
+      },
+      {
+        name: 'Nereid',
+        type: 'Eccentric Outer Moon',
+        diameter: '340 km',
+        distance: '5,513,818 km',
+        period: '360.1 days',
+        discovered: '1949 (G. Kuiper)',
+        color: '#9ab0d9',
+        size: 11,
+        orbitRx: 0.83,
+        orbitRy: 0.35,
+        speed: 0.34,
+        phase: 4.8,
+        fact: 'Nereid follows one of the most stretched, eccentric orbits of any moon in the entire solar system.'
+      }
+    ]
+  };
+
+  // Nearest Star & Planetary Systems (2560x1440 HDR-graded NASA / ESA / JWST / ESO imagery)
+  const NEAREST_SYSTEMS = [
+    {
+      id: 'proxima_centauri',
+      name: 'Proxima Centauri',
+      distanceLy: '4.24 ly',
+      starType: 'M5.5Ve Red Dwarf',
+      constellation: 'Centaurus',
+      planets: '2 confirmed (incl. Proxima b)',
+      temp: '3,042 K',
+      accent: '#ff8a5c',
+      tagline: 'Our closest neighboring star — crowned by a rocky world inside its habitable zone.',
+      description:
+        'Orbiting far outside Alpha Centauri A and B, this tiny red dwarf hosts Proxima Centauri b, an Earth-mass exoplanet where a single year passes in just 11.2 Earth days under a crimson sky.',
+      image: 'assets/systems/proxima_centauri.webp',
+      fact: 'From the surface of Proxima b, the bright twin suns Alpha Centauri A and B shine overhead like an extraordinary double star.',
+      credit: 'ESO / M. Kornmesser (Creative Commons CC BY 4.0)'
+    },
+    {
+      id: 'alpha_centauri',
+      name: 'Alpha Centauri A & B',
+      distanceLy: '4.37 ly',
+      starType: 'G2V + K1V Binary Pair',
+      constellation: 'Centaurus',
+      planets: '1 candidate giant (JWST)',
+      temp: '5,790 K / 5,260 K',
+      accent: '#d89bff',
+      tagline: 'A Sun-like twin binary pair where James Webb spotted a promising Saturn-mass planet.',
+      description:
+        'The brightest star pair in the southern sky’s Centaurus constellation mirrors our own Sun in temperature and age. 2025 JWST MIRI coronagraph observations revealed strong evidence for a giant planet orbiting Alpha Centauri A.',
+      image: 'assets/systems/alpha_centauri.webp',
+      fact: 'Traveling at the speed of NASA’s Voyager 1 spacecraft, it would still take over 75,000 years to reach Alpha Centauri.',
+      credit: 'ESA / Webb, NASA & CSA (CC BY 4.0)'
+    },
+    {
+      id: 'barnards_star',
+      name: 'Barnard’s Star',
+      distanceLy: '5.96 ly',
+      starType: 'M4Ve Red Dwarf',
+      constellation: 'Ophiuchus',
+      planets: '4 sub-Earth worlds (ESO)',
+      temp: '3,134 K',
+      accent: '#ff7048',
+      tagline: 'The fastest-moving star across Earth’s sky, circled by tiny rocky exoplanets.',
+      description:
+        'Nearly twice as old as the Sun, Barnard’s Star zips across the night sky faster than any other star. Using the Very Large Telescope in Chile, astronomers confirmed Barnard b — a small rocky world orbiting closer than Mercury does to our Sun.',
+      image: 'assets/systems/barnards_star.webp',
+      fact: 'Because of its immense proper motion, Barnard’s Star shifts the width of the full Moon across our sky roughly every 174 years.',
+      credit: 'ESO / M. Kornmesser (CC BY 4.0)'
+    },
+    {
+      id: 'sirius',
+      name: 'Sirius A & B',
+      distanceLy: '8.60 ly',
+      starType: 'A1V + DA2 White Dwarf',
+      constellation: 'Canis Major',
+      planets: 'None confirmed',
+      temp: '9,940 K / 25,200 K',
+      accent: '#7ab8ff',
+      tagline: 'The dazzling Dog Star — brightest beacon in Earth’s entire nighttime sky.',
+      description:
+        'Sirius A shines 25 times brighter than the Sun in crisp electric blue-white light, paired with Sirius B — an ultra-dense white dwarf packing a Sun’s worth of mass into a globe smaller than Earth.',
+      image: 'assets/systems/sirius.webp',
+      fact: 'A single teaspoon of material from the white dwarf Sirius B would weigh more than 15 tons on Earth.',
+      credit: 'NASA / ESA Hubble & ESO Deep Field (Public Domain / CC)'
+    },
+    {
+      id: 'epsilon_eridani',
+      name: 'Epsilon Eridani',
+      distanceLy: '10.5 ly',
+      starType: 'K2V Orange Dwarf',
+      constellation: 'Eridanus',
+      planets: '1 gas giant + dual belts',
+      temp: '5,084 K',
+      accent: '#f0b25c',
+      tagline: 'A young cosmic mirror of how our own solar system looked 4 billion years ago.',
+      description:
+        'At just 400–800 million years old, Epsilon Eridani glows surrounded by turbulent dusty asteroid belts, icy comets, and a massive Jupiter-like planet sculpting gaps across the disk.',
+      image: 'assets/systems/epsilon_eridani.webp',
+      fact: 'Astronomers often study Epsilon Eridani as a living time-capsule showing Earth’s violent early bombardment era.',
+      credit: 'NASA Ames / JPL-Caltech (Public Domain)'
+    },
+    {
+      id: 'trappist1',
+      name: 'TRAPPIST-1',
+      distanceLy: '40.7 ly',
+      starType: 'M8V Ultra-Cool Dwarf',
+      constellation: 'Aquarius',
+      planets: '7 Earth-sized rocky worlds',
+      temp: '2,566 K',
+      accent: '#ff6e3a',
+      tagline: 'Seven compact rocky planets tightly orbiting a glowing ember of a star.',
+      description:
+        'All seven Earth-sized worlds of TRAPPIST-1 fit comfortably inside Mercury’s orbit. Three — TRAPPIST-1 e, f, and g — sit right inside the habitable zone where liquid oceans could endure beneath alien sunsets.',
+      image: 'assets/systems/trappist1.webp',
+      fact: 'If you stood on one TRAPPIST-1 planet, neighboring worlds would appear larger in the sky than the Moon does from Earth.',
+      credit: 'NASA / ESA / CSA / JWST (Public Domain)'
+    }
+  ];
+
   // Start on Earth (index 2) for instant iconic first impression
   let activeIndex = 2;
   let isTransitioning = false;
@@ -344,6 +732,37 @@
   const modalPrevBtn = document.getElementById('modalPrevBtn');
   const modalNextBtn = document.getElementById('modalNextBtn');
   let modalIndex = activeIndex;
+
+  // Moon orbit & inspector refs
+  const heroMoonLayer = document.getElementById('heroMoonLayer');
+  const heroMoonHint = document.getElementById('heroMoonHint');
+  const heroMoonHintText = document.getElementById('heroMoonHintText');
+  const heroMoonCard = document.getElementById('heroMoonCard');
+  const heroMoonCardClose = document.getElementById('heroMoonCardClose');
+  const heroMoonOrb = document.getElementById('heroMoonOrb');
+  const heroMoonParent = document.getElementById('heroMoonParent');
+  const heroMoonName = document.getElementById('heroMoonName');
+  const heroMoonType = document.getElementById('heroMoonType');
+  const heroMoonStats = document.getElementById('heroMoonStats');
+  const heroMoonFact = document.getElementById('heroMoonFact');
+  const modalMoonLayer = document.getElementById('modalMoonLayer');
+  const modalMoonPills = document.getElementById('modalMoonPills');
+  const modalMoonDetail = document.getElementById('modalMoonDetail');
+
+  let heroMoonsVisible = false;
+  let heroSelectedMoonIdx = -1;
+  let modalSelectedMoonIdx = -1;
+  let heroMoonEls = [];
+  let modalMoonEls = [];
+  let moonOrbitTime = 0;
+
+  // Nearest Star Systems refs
+  const systemsGrid = document.getElementById('systemsGrid');
+  const sysModalBackdrop = document.getElementById('systemModal');
+  const sysModalCloseBtn = document.getElementById('sysModalCloseBtn');
+  const sysModalPrevBtn = document.getElementById('sysModalPrevBtn');
+  const sysModalNextBtn = document.getElementById('sysModalNextBtn');
+  let sysModalIndex = 0;
 
   /* --------------------------------------------------------------------------
      Toast Utility
@@ -446,6 +865,294 @@
   }
 
   /* --------------------------------------------------------------------------
+     Nearest Star Systems Gallery & Deep-Dive Modal
+     -------------------------------------------------------------------------- */
+  function buildSystems() {
+    if (!systemsGrid) return;
+    systemsGrid.innerHTML = '';
+    NEAREST_SYSTEMS.forEach((sys, idx) => {
+      const card = document.createElement('button');
+      card.type = 'button';
+      card.className = 'system-card reveal';
+      card.style.setProperty('--sys-accent', sys.accent);
+      card.style.transitionDelay = `${(idx % 3) * 80}ms`;
+      card.innerHTML = `
+        <div class="system-media">
+          <img src="${sys.image}" alt="${sys.name} space view" loading="eager" decoding="async">
+          <span class="system-distance-badge">${sys.distanceLy}</span>
+          <span class="system-hdr-badge">4K HDR</span>
+        </div>
+        <div class="system-content">
+          <div class="system-card-type">${sys.starType}</div>
+          <div class="system-card-name">${sys.name}</div>
+          <p class="system-card-tagline">${sys.tagline}</p>
+          <div class="system-card-meta">
+            <span>${sys.planets}</span>
+            <span class="system-card-cta">Explore →</span>
+          </div>
+        </div>
+      `;
+      card.addEventListener('click', () => openSystemModal(idx));
+      systemsGrid.appendChild(card);
+    });
+  }
+
+  function openSystemModal(idx) {
+    sysModalIndex = (idx + NEAREST_SYSTEMS.length) % NEAREST_SYSTEMS.length;
+    const s = NEAREST_SYSTEMS[sysModalIndex];
+    document.getElementById('sysModalImg').src = s.image;
+    document.getElementById('sysModalImg').alt = `${s.name} high-resolution view`;
+    document.getElementById('sysModalBadge').textContent = `${s.distanceLy} • ${s.constellation}`;
+    document.getElementById('sysModalKicker').textContent = `${s.starType} • INTERSTELLAR NEIGHBOR`;
+    document.getElementById('sysModalTitle').textContent = s.name;
+    document.getElementById('sysModalTagline').textContent = s.tagline;
+    document.getElementById('sysModalDesc').textContent = s.description;
+    document.getElementById('sysModalFact').textContent = s.fact;
+    document.getElementById('sysModalCredit').textContent = `Imagery: ${s.credit}`;
+
+    document.getElementById('sysModalStatsGrid').innerHTML = `
+      <div class="modal-stat"><div class="modal-stat-label">Distance</div><div class="modal-stat-value">${s.distanceLy}</div></div>
+      <div class="modal-stat"><div class="modal-stat-label">Spectral Class</div><div class="modal-stat-value">${s.starType}</div></div>
+      <div class="modal-stat"><div class="modal-stat-label">Constellation</div><div class="modal-stat-value">${s.constellation}</div></div>
+      <div class="modal-stat"><div class="modal-stat-label">Temperature</div><div class="modal-stat-value">${s.temp}</div></div>
+      <div class="modal-stat"><div class="modal-stat-label">Known Worlds</div><div class="modal-stat-value">${s.planets}</div></div>
+      <div class="modal-stat"><div class="modal-stat-label">Resolution</div><div class="modal-stat-value">2560×1440 HDR</div></div>
+    `;
+
+    sysModalBackdrop.classList.add('is-open');
+    sysModalBackdrop.setAttribute('aria-hidden', 'false');
+    document.body.style.overflow = 'hidden';
+  }
+
+  function closeSystemModal() {
+    sysModalBackdrop.classList.remove('is-open');
+    sysModalBackdrop.setAttribute('aria-hidden', 'true');
+    document.body.style.overflow = '';
+    resetAutopilotTimer();
+  }
+
+  sysModalCloseBtn.addEventListener('click', closeSystemModal);
+  sysModalBackdrop.addEventListener('click', (e) => {
+    if (e.target === sysModalBackdrop) closeSystemModal();
+  });
+  sysModalPrevBtn.addEventListener('click', () => openSystemModal(sysModalIndex - 1));
+  sysModalNextBtn.addEventListener('click', () => openSystemModal(sysModalIndex + 1));
+
+  /* --------------------------------------------------------------------------
+     Interactive Orbiting Moons Engine (Hero & Planet Modal)
+     -------------------------------------------------------------------------- */
+  function buildMoonOrbitDOM(container, planetId, onSelect) {
+    container.innerHTML = '';
+    const moons = PLANET_MOONS[planetId] || [];
+    const items = [];
+    moons.forEach((m, idx) => {
+      const ring = document.createElement('div');
+      ring.className = 'moon-track-ring';
+      ring.dataset.ringIdx = String(idx);
+      container.appendChild(ring);
+
+      const btn = document.createElement('button');
+      btn.type = 'button';
+      btn.className = 'orbit-moon-btn';
+      btn.style.setProperty('--moon-color', m.color);
+      btn.style.setProperty('--moon-size', `${m.size}px`);
+      btn.setAttribute('aria-label', `Inspect moon ${m.name}`);
+      btn.innerHTML = `
+        <span class="orbit-moon-sphere"></span>
+        <span class="orbit-moon-label">${m.name.split(' ')[0]}</span>
+      `;
+      btn.addEventListener('click', (e) => {
+        e.stopPropagation();
+        onSelect(idx);
+      });
+      container.appendChild(btn);
+
+      items.push({ moon: m, btn, ring });
+    });
+    return items;
+  }
+
+  function updateHeroMoonHint(planet) {
+    const moons = PLANET_MOONS[planet.id] || [];
+    if (moons.length === 0) {
+      heroMoonHintText.textContent = `${planet.name} has no natural moons`;
+      heroMoonHint.setAttribute('aria-pressed', 'false');
+      return;
+    }
+    heroMoonHint.setAttribute('aria-pressed', String(heroMoonsVisible));
+    heroMoonHintText.textContent = heroMoonsVisible
+      ? `Showing ${moons.length} moon${moons.length > 1 ? 's' : ''} • Tap a moon for info`
+      : `Tap planet to orbit ${moons.length} moon${moons.length > 1 ? 's' : ''}`;
+  }
+
+  function syncHeroMoons(planet) {
+    heroSelectedMoonIdx = -1;
+    heroMoonCard.classList.remove('is-open');
+    heroMoonCard.setAttribute('aria-hidden', 'true');
+    heroMoonEls = buildMoonOrbitDOM(heroMoonLayer, planet.id, selectHeroMoon);
+    updateHeroMoonHint(planet);
+  }
+
+  function toggleHeroMoons() {
+    const p = PLANETS[activeIndex];
+    const moons = PLANET_MOONS[p.id] || [];
+    if (moons.length === 0) {
+      showToast(`${p.name} has no natural moons.`);
+      return;
+    }
+    heroMoonsVisible = !heroMoonsVisible;
+    heroMoonLayer.classList.toggle('is-visible', heroMoonsVisible);
+    if (heroMoonsVisible) {
+      // Pause auto-tour so the user can tap & inspect orbiting moons comfortably
+      autopilot = false;
+      updateAutopilotUI();
+      showToast(`Tap any moon around ${p.name} to inspect it`);
+    } else {
+      heroSelectedMoonIdx = -1;
+      heroMoonCard.classList.remove('is-open');
+      heroMoonCard.setAttribute('aria-hidden', 'true');
+    }
+    updateHeroMoonHint(p);
+  }
+
+  function selectHeroMoon(idx) {
+    const p = PLANETS[activeIndex];
+    const moons = PLANET_MOONS[p.id] || [];
+    const m = moons[idx];
+    if (!m) return;
+
+    heroSelectedMoonIdx = idx;
+    heroMoonEls.forEach((item, i) => {
+      item.btn.classList.toggle('is-selected', i === idx);
+      item.ring.classList.toggle('is-active', i === idx);
+    });
+
+    heroMoonOrb.style.setProperty('--moon-color', m.color);
+    heroMoonParent.textContent = `${p.name} Moon`;
+    heroMoonName.textContent = m.name;
+    heroMoonType.textContent = m.type;
+    heroMoonStats.innerHTML = `
+      <div class="moon-stat-box">Distance<strong>${m.distance}</strong></div>
+      <div class="moon-stat-box">Diameter<strong>${m.diameter}</strong></div>
+      <div class="moon-stat-box">Orbit Period<strong>${m.period}</strong></div>
+      <div class="moon-stat-box">Discovered<strong>${m.discovered}</strong></div>
+    `;
+    heroMoonFact.textContent = m.fact;
+    heroMoonCard.classList.add('is-open');
+    heroMoonCard.setAttribute('aria-hidden', 'false');
+  }
+
+  heroMoonCardClose.addEventListener('click', () => {
+    heroSelectedMoonIdx = -1;
+    heroMoonEls.forEach((item) => {
+      item.btn.classList.remove('is-selected');
+      item.ring.classList.remove('is-active');
+    });
+    heroMoonCard.classList.remove('is-open');
+    heroMoonCard.setAttribute('aria-hidden', 'true');
+  });
+
+  heroPlanetFloat.addEventListener('click', toggleHeroMoons);
+  heroPlanetFloat.addEventListener('keydown', (e) => {
+    if (e.key === 'Enter' || e.key === ' ') {
+      e.preventDefault();
+      toggleHeroMoons();
+    }
+  });
+  heroMoonHint.addEventListener('click', toggleHeroMoons);
+
+  function renderModalMoons(planet) {
+    modalSelectedMoonIdx = -1;
+    modalMoonDetail.hidden = true;
+    modalMoonDetail.innerHTML = '';
+    modalMoonEls = buildMoonOrbitDOM(modalMoonLayer, planet.id, selectModalMoon);
+
+    const moons = PLANET_MOONS[planet.id] || [];
+    if (moons.length === 0) {
+      modalMoonPills.innerHTML = `<span class="moon-pill-empty">${planet.name} has no natural moons</span>`;
+      return;
+    }
+
+    modalMoonPills.innerHTML = moons.map((m, idx) => `
+      <button type="button" class="moon-pill" data-moon-idx="${idx}" style="--moon-color:${m.color}">
+        <span class="moon-pill-dot"></span>
+        <span>${m.name.split(' ')[0]}</span>
+      </button>
+    `).join('');
+
+    modalMoonPills.querySelectorAll('.moon-pill').forEach((pill) => {
+      pill.addEventListener('click', () => {
+        selectModalMoon(parseInt(pill.dataset.moonIdx, 10));
+      });
+    });
+  }
+
+  function selectModalMoon(idx) {
+    const p = PLANETS[modalIndex];
+    const moons = PLANET_MOONS[p.id] || [];
+    const m = moons[idx];
+    if (!m) return;
+
+    modalSelectedMoonIdx = idx;
+    modalMoonEls.forEach((item, i) => {
+      item.btn.classList.toggle('is-selected', i === idx);
+      item.ring.classList.toggle('is-active', i === idx);
+    });
+    modalMoonPills.querySelectorAll('.moon-pill').forEach((pill, i) => {
+      pill.classList.toggle('is-selected', i === idx);
+    });
+
+    modalMoonDetail.hidden = false;
+    modalMoonDetail.innerHTML = `
+      <div class="modal-moon-detail-head">
+        <strong>${m.name}</strong>
+        <span>${m.type}</span>
+      </div>
+      <div class="modal-moon-detail-grid">
+        <div>Distance<b>${m.distance}</b></div>
+        <div>Diameter<b>${m.diameter}</b></div>
+        <div>Orbit Period<b>${m.period}</b></div>
+        <div>Discovered<b>${m.discovered}</b></div>
+      </div>
+      <div>${m.fact}</div>
+    `;
+  }
+
+  function positionOrbitingMoons(items, container, t, tiltDeg = -12) {
+    if (!items.length) return;
+    const w = container.clientWidth;
+    const h = container.clientHeight;
+    if (!w || !h) return;
+    const base = Math.min(w, h) * 0.78;
+    const tiltRad = (tiltDeg * Math.PI) / 180;
+    const cosT = Math.cos(tiltRad);
+    const sinT = Math.sin(tiltRad);
+
+    items.forEach(({ moon, btn, ring }) => {
+      const rx = Math.min(w * 0.44, base * moon.orbitRx);
+      const ry = Math.min(h * 0.36, base * moon.orbitRy);
+
+      ring.style.width = `${rx * 2}px`;
+      ring.style.height = `${ry * 2}px`;
+
+      const angle = t * moon.speed + moon.phase;
+      const ex = Math.cos(angle) * rx;
+      const ey = Math.sin(angle) * ry;
+
+      // Rotate ellipse point to match CSS ring tilt
+      const px = ex * cosT - ey * sinT;
+      const py = ex * sinT + ey * cosT;
+
+      // Subtle depth scaling (front looks slightly brighter & bigger)
+      const depth = (Math.sin(angle) + 1) / 2;
+      btn.style.left = `${w / 2 + px}px`;
+      btn.style.top = `${h / 2 + py}px`;
+      btn.style.zIndex = depth > 0.5 ? '8' : '3';
+      btn.style.opacity = String(0.68 + depth * 0.32);
+    });
+  }
+
+  /* --------------------------------------------------------------------------
      Hero Planet Switcher with Warp Streak Burst
      -------------------------------------------------------------------------- */
   function applyTheme(p) {
@@ -480,6 +1187,7 @@
     heroTempEl.textContent = p.temp;
     heroPlanetFloat.classList.toggle('is-wide', !!p.wide);
     uranusRing.classList.toggle('is-visible', !!p.hasUranusRing);
+    syncHeroMoons(p);
   }
 
   function selectPlanet(nextIndex, direction = 'next') {
@@ -553,6 +1261,12 @@
 
   // Keyboard navigation
   window.addEventListener('keydown', (e) => {
+    if (sysModalBackdrop.classList.contains('is-open')) {
+      if (e.key === 'Escape') closeSystemModal();
+      if (e.key === 'ArrowRight') openSystemModal(sysModalIndex + 1);
+      if (e.key === 'ArrowLeft') openSystemModal(sysModalIndex - 1);
+      return;
+    }
     if (modalBackdrop.classList.contains('is-open')) {
       if (e.key === 'Escape') closeModal();
       if (e.key === 'ArrowRight') openModal((modalIndex + 1) % PLANETS.length);
@@ -623,6 +1337,7 @@
     modalBackdrop.classList.add('is-open');
     modalBackdrop.setAttribute('aria-hidden', 'false');
     document.body.style.overflow = 'hidden';
+    renderModalMoons(p);
 
     // Sync hero stage quietly to this planet
     if (modalIndex !== activeIndex) {
@@ -659,8 +1374,24 @@
   /* --------------------------------------------------------------------------
      Header, Mobile Drawer, Copy Email & Scroll Reveal
      -------------------------------------------------------------------------- */
+  let lastScrollY = window.scrollY;
+  let lastScrollBurst = 0;
+
   window.addEventListener('scroll', () => {
-    header.classList.toggle('scrolled', window.scrollY > 28);
+    const sy = window.scrollY;
+    header.classList.toggle('scrolled', sy > 28);
+
+    // Trigger subtle diagonal meteor shower bursts while scrolling
+    const dy = Math.abs(sy - lastScrollY);
+    lastScrollY = sy;
+    const now = performance.now();
+    if (!prefersReducedMotion && dy > 14 && now - lastScrollBurst > 110) {
+      lastScrollBurst = now;
+      const burstCount = dy > 90 ? 3 : dy > 42 ? 2 : 1;
+      for (let i = 0; i < burstCount; i++) {
+        spawnMeteor(true);
+      }
+    }
   }, { passive: true });
 
   mobileMenuBtn.addEventListener('click', () => {
@@ -779,14 +1510,21 @@
     });
   }
 
-  function spawnMeteor() {
-    if (prefersReducedMotion) return;
+  function spawnMeteor(fromScroll = false) {
+    if (prefersReducedMotion || meteors.length >= 28) return;
+    const tintPick = Math.random();
+    const color =
+      tintPick < 0.55 ? '244, 241, 234' :
+      tintPick < 0.82 ? '160, 220, 255' :
+                        '255, 222, 160';
     meteors.push({
-      x: Math.random() * sw * 0.85,
-      y: Math.random() * sh * 0.35,
-      vx: 7 + Math.random() * 5,
-      vy: 3.5 + Math.random() * 2.5,
-      len: 90 + Math.random() * 70,
+      x: Math.random() * sw * (fromScroll ? 1.0 : 0.85),
+      y: Math.random() * sh * (fromScroll ? 0.65 : 0.35),
+      vx: fromScroll ? 6 + Math.random() * 6 : 7 + Math.random() * 5,
+      vy: fromScroll ? 3.2 + Math.random() * 3.5 : 3.5 + Math.random() * 2.5,
+      len: fromScroll ? 52 + Math.random() * 68 : 90 + Math.random() * 70,
+      width: fromScroll ? 1.1 + Math.random() * 0.9 : 1.4,
+      color,
       life: 1
     });
   }
@@ -1041,18 +1779,25 @@
         meteors.splice(i, 1);
         continue;
       }
-      const grad = sctx.createLinearGradient(
-        m.x, m.y,
-        m.x - m.vx * (m.len / 10), m.y - m.vy * (m.len / 10)
-      );
-      grad.addColorStop(0, `rgba(244, 241, 234, ${m.life * 0.85})`);
-      grad.addColorStop(1, 'rgba(244, 241, 234, 0)');
+      const tx = m.x - m.vx * (m.len / 10);
+      const ty = m.y - m.vy * (m.len / 10);
+      const col = m.color || '244, 241, 234';
+      const grad = sctx.createLinearGradient(m.x, m.y, tx, ty);
+      grad.addColorStop(0, `rgba(${col}, ${m.life * 0.92})`);
+      grad.addColorStop(0.35, `rgba(${col}, ${m.life * 0.42})`);
+      grad.addColorStop(1, `rgba(${col}, 0)`);
       sctx.strokeStyle = grad;
-      sctx.lineWidth = 1.4;
+      sctx.lineWidth = m.width || 1.4;
       sctx.beginPath();
       sctx.moveTo(m.x, m.y);
-      sctx.lineTo(m.x - m.vx * (m.len / 10), m.y - m.vy * (m.len / 10));
+      sctx.lineTo(tx, ty);
       sctx.stroke();
+
+      // Tiny bright meteor head spark
+      sctx.fillStyle = `rgba(255, 255, 255, ${m.life * 0.95})`;
+      sctx.beginPath();
+      sctx.arc(m.x, m.y, (m.width || 1.4) * 0.95, 0, Math.PI * 2);
+      sctx.fill();
     }
 
     // 3. Smooth Hero Parallax
@@ -1069,7 +1814,7 @@
     cursorRing.style.top = `${ringY}px`;
 
     // 5. Auto-tour progress bar
-    if (autopilot && !modalBackdrop.classList.contains('is-open') && !isTransitioning && document.visibilityState === 'visible') {
+    if (autopilot && !modalBackdrop.classList.contains('is-open') && !sysModalBackdrop.classList.contains('is-open') && !isTransitioning && document.visibilityState === 'visible') {
       const elapsed = now - autopilotStart;
       const pct = Math.min(100, (elapsed / AUTOPILOT_MS) * 100);
       const bar = planetDock.querySelector(`.dock-progress[data-progress="${activeIndex}"]`);
@@ -1082,6 +1827,15 @@
 
     // 6. Solar System Orrery
     renderOrrery(dt);
+
+    // 7. Interactive Orbiting Moons (Hero & Modal)
+    if (!prefersReducedMotion) moonOrbitTime += dt * 0.9;
+    if (heroMoonsVisible && heroMoonEls.length) {
+      positionOrbitingMoons(heroMoonEls, heroMoonLayer, moonOrbitTime, -12);
+    }
+    if (modalBackdrop.classList.contains('is-open') && modalMoonEls.length) {
+      positionOrbitingMoons(modalMoonEls, modalMoonLayer, moonOrbitTime, -12);
+    }
 
     requestAnimationFrame(frame);
   }
@@ -1101,6 +1855,7 @@
   populateHeroCopy(PLANETS[activeIndex]);
   buildDock();
   buildAtlas();
+  buildSystems();
   buildCalc();
   updateAutopilotUI();
   setupScrollReveal();

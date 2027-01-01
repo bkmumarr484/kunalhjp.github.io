@@ -580,8 +580,10 @@ footer {
 .hero-visual {
   position: relative;
   display: flex;
+  flex-direction: column;
   align-items: center;
   justify-content: center;
+  gap: 12px;
   min-height: clamp(320px, 56vh, 620px);
   perspective: 1200px;
 }
@@ -1696,7 +1698,7 @@ footer {
 /* Toast Notification */
 .toast {
   position: fixed;
-  bottom: 28px;
+  bottom: 92px;
   left: 50%;
   transform: translate(-50%, 24px);
   z-index: 300;
@@ -1754,11 +1756,15 @@ footer {
   .hero-copy {
     align-items: center;
     order: 2;
+    min-width: 0;
+    max-width: 100%;
+    width: 100%;
   }
 
   .hero-visual {
     order: 1;
     min-height: 280px;
+    width: 100%;
   }
 
   .planet-float {
@@ -1772,11 +1778,20 @@ footer {
   }
 
   .hero-description {
-    max-width: 480px;
+    max-width: 100%;
+    padding: 0 4px;
   }
 
   .hero-telemetry {
-    max-width: 420px;
+    max-width: 100%;
+    width: 100%;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 10px;
+  }
+
+  .telemetry-value {
+    font-size: 0.84rem;
+    word-break: break-word;
   }
 
   .hero-actions {
@@ -1814,6 +1829,644 @@ footer {
 
   .brand-domain {
     display: none;
+  }
+}
+
+/* ==========================================================================
+   Interactive Orbiting Moons (Hero & Planet Modal)
+   ========================================================================== */
+
+.planet-float[role='button'] {
+  cursor: pointer;
+  outline: none;
+}
+
+.planet-float[role='button']:focus-visible .planet-img {
+  filter: drop-shadow(0 0 28px var(--planet-glow));
+}
+
+.hero-moon-hint {
+  position: relative;
+  z-index: 8;
+  margin-top: 14px;
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  padding: 7px 14px;
+  border-radius: 999px;
+  border: 1px solid var(--line-subtle);
+  background: rgba(8, 12, 22, 0.56);
+  backdrop-filter: blur(12px);
+  -webkit-backdrop-filter: blur(12px);
+  font-family: var(--font-mono);
+  font-size: 0.67rem;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: var(--text-secondary);
+  transition: border-color 0.3s ease, color 0.3s ease, background 0.3s ease, transform 0.3s ease;
+}
+
+.hero-moon-hint:hover,
+.hero-moon-hint[aria-pressed='true'] {
+  color: var(--text-primary);
+  border-color: var(--planet-accent);
+  background: rgba(14, 18, 32, 0.8);
+}
+
+.moon-hint-dot {
+  width: 7px;
+  height: 7px;
+  border-radius: 50%;
+  background: var(--planet-accent);
+  box-shadow: 0 0 10px var(--planet-accent);
+  animation: pulseDot 2.2s ease-in-out infinite;
+}
+
+@keyframes pulseDot {
+  0%, 100% { transform: scale(1); opacity: 0.85; }
+  50% { transform: scale(1.35); opacity: 1; }
+}
+
+.moon-orbit-layer {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  opacity: 0;
+  transform: scale(0.92);
+  transition: opacity 0.45s var(--ease-out-expo), transform 0.55s var(--ease-out-expo);
+  z-index: 6;
+}
+
+.moon-orbit-layer.is-visible {
+  opacity: 1;
+  transform: scale(1);
+}
+
+.moon-track-ring {
+  position: absolute;
+  left: 50%;
+  top: 50%;
+  border-radius: 50%;
+  border: 1px dashed rgba(244, 241, 234, 0.16);
+  transform: translate(-50%, -50%) rotate(-12deg);
+  pointer-events: none;
+  transition: border-color 0.3s ease;
+}
+
+.moon-track-ring.is-active {
+  border-color: var(--planet-accent);
+  border-style: solid;
+  opacity: 0.72;
+}
+
+.orbit-moon-btn {
+  position: absolute;
+  left: 50%;
+  top: 50%;
+  padding: 0;
+  border: 0;
+  background: transparent;
+  pointer-events: auto;
+  cursor: pointer;
+  transform: translate(-50%, -50%);
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  transition: filter 0.25s ease;
+  will-change: transform, left, top;
+}
+
+.orbit-moon-btn::before {
+  content: '';
+  position: absolute;
+  inset: -9px;
+  border-radius: 50%;
+  border: 1px solid transparent;
+  transition: border-color 0.25s ease, transform 0.25s ease;
+}
+
+.orbit-moon-btn:hover::before,
+.orbit-moon-btn.is-selected::before {
+  border-color: var(--moon-color, #e6edf7);
+  transform: scale(1.12);
+}
+
+.orbit-moon-sphere {
+  display: block;
+  width: var(--moon-size, 14px);
+  height: var(--moon-size, 14px);
+  border-radius: 50%;
+  background: radial-gradient(circle at 32% 28%, #ffffff 0%, var(--moon-color, #cfd6e3) 42%, #1d2230 100%);
+  box-shadow: 0 0 12px color-mix(in srgb, var(--moon-color, #cfd6e3) 55%, transparent),
+              inset -2px -2px 5px rgba(0, 0, 0, 0.55);
+  transition: transform 0.25s var(--ease-out-expo);
+}
+
+.orbit-moon-btn:hover .orbit-moon-sphere,
+.orbit-moon-btn.is-selected .orbit-moon-sphere {
+  transform: scale(1.28);
+}
+
+.orbit-moon-label {
+  position: absolute;
+  top: calc(100% + 6px);
+  left: 50%;
+  transform: translateX(-50%);
+  padding: 2px 7px;
+  border-radius: 999px;
+  background: rgba(5, 8, 16, 0.88);
+  border: 1px solid rgba(255, 255, 255, 0.16);
+  font-family: var(--font-mono);
+  font-size: 0.58rem;
+  letter-spacing: 0.06em;
+  color: var(--text-primary);
+  white-space: nowrap;
+  pointer-events: none;
+  opacity: 0.85;
+  transition: opacity 0.25s ease, border-color 0.25s ease;
+}
+
+.orbit-moon-btn:hover .orbit-moon-label,
+.orbit-moon-btn.is-selected .orbit-moon-label {
+  opacity: 1;
+  border-color: var(--moon-color, #e6edf7);
+}
+
+/* Modal Planet Stage + Moon Pills & Detail */
+.modal-planet-stage {
+  position: relative;
+  width: 100%;
+  min-height: 290px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  margin-bottom: 8px;
+}
+
+.modal-planet-stage img {
+  position: relative;
+  z-index: 2;
+  width: 68%;
+  max-height: 230px;
+  object-fit: contain;
+  filter: drop-shadow(0 0 32px rgba(255, 255, 255, 0.08));
+}
+
+.modal-moon-pills {
+  position: relative;
+  z-index: 4;
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 6px;
+  margin-top: 8px;
+}
+
+.moon-pill {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 5px 11px;
+  border-radius: 999px;
+  border: 1px solid var(--line-subtle);
+  background: rgba(255, 255, 255, 0.04);
+  font-family: var(--font-mono);
+  font-size: 0.65rem;
+  color: var(--text-secondary);
+  cursor: pointer;
+  transition: border-color 0.25s ease, background 0.25s ease, color 0.25s ease;
+}
+
+.moon-pill:hover,
+.moon-pill.is-selected {
+  color: var(--text-primary);
+  border-color: var(--moon-color, var(--planet-accent));
+  background: rgba(255, 255, 255, 0.1);
+}
+
+.moon-pill-dot {
+  width: 7px;
+  height: 7px;
+  border-radius: 50%;
+  background: var(--moon-color, #cfd6e3);
+}
+
+.moon-pill-empty {
+  font-family: var(--font-mono);
+  font-size: 0.66rem;
+  color: var(--text-muted);
+}
+
+.modal-moon-detail {
+  width: 100%;
+  margin-top: 12px;
+  padding: 12px 14px;
+  border-radius: 14px;
+  background: rgba(10, 15, 28, 0.88);
+  border: 1px solid var(--line-strong);
+  font-size: 0.78rem;
+  line-height: 1.48;
+  color: var(--text-secondary);
+  animation: fadeUpShort 0.28s var(--ease-out-expo);
+}
+
+@keyframes fadeUpShort {
+  from { opacity: 0; transform: translateY(6px); }
+  to { opacity: 1; transform: translateY(0); }
+}
+
+.modal-moon-detail-head {
+  display: flex;
+  justify-content: space-between;
+  align-items: baseline;
+  gap: 8px;
+  margin-bottom: 6px;
+}
+
+.modal-moon-detail-head strong {
+  font-size: 0.96rem;
+  color: var(--text-primary);
+}
+
+.modal-moon-detail-head span {
+  font-family: var(--font-mono);
+  font-size: 0.62rem;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: var(--planet-accent);
+}
+
+.modal-moon-detail-grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 6px 10px;
+  margin: 8px 0;
+  font-family: var(--font-mono);
+  font-size: 0.64rem;
+}
+
+.modal-moon-detail-grid div {
+  color: var(--text-muted);
+}
+
+.modal-moon-detail-grid b {
+  display: block;
+  color: var(--text-primary);
+  font-weight: 500;
+  margin-top: 1px;
+}
+
+/* Floating Hero Moon Inspector Card */
+.moon-info-card {
+  position: fixed;
+  top: 88px;
+  right: clamp(16px, 3vw, 36px);
+  width: min(320px, calc(100vw - 32px));
+  z-index: 120;
+  padding: 18px;
+  border-radius: 20px;
+  background: rgba(6, 10, 20, 0.94);
+  border: 1px solid var(--line-strong);
+  backdrop-filter: blur(22px);
+  -webkit-backdrop-filter: blur(22px);
+  box-shadow: 0 22px 60px rgba(0, 0, 0, 0.55);
+  opacity: 0;
+  transform: translateY(-12px) scale(0.96);
+  pointer-events: none;
+  transition: opacity 0.3s ease, transform 0.38s var(--ease-out-expo);
+}
+
+.moon-info-card.is-open {
+  opacity: 1;
+  transform: translateY(0) scale(1);
+  pointer-events: auto;
+}
+
+.moon-card-close {
+  position: absolute;
+  top: 12px;
+  right: 12px;
+  width: 28px;
+  height: 28px;
+  border-radius: 50%;
+  border: 1px solid var(--line-subtle);
+  background: rgba(255, 255, 255, 0.05);
+  color: var(--text-secondary);
+  font-size: 1rem;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  cursor: pointer;
+}
+
+.moon-card-close:hover {
+  color: var(--text-primary);
+  background: rgba(255, 255, 255, 0.12);
+}
+
+.moon-card-head {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+}
+
+.moon-card-orb {
+  width: 34px;
+  height: 34px;
+  border-radius: 50%;
+  flex-shrink: 0;
+  background: radial-gradient(circle at 32% 28%, #ffffff 0%, var(--moon-color, #cfd6e3) 45%, #1d2230 100%);
+  box-shadow: 0 0 18px color-mix(in srgb, var(--moon-color, #cfd6e3) 50%, transparent);
+}
+
+.moon-card-parent {
+  font-family: var(--font-mono);
+  font-size: 0.62rem;
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+  color: var(--text-muted);
+}
+
+.moon-card-name {
+  font-size: 1.25rem;
+  font-weight: 600;
+  letter-spacing: -0.02em;
+  color: var(--text-primary);
+  margin: 0;
+}
+
+.moon-card-type {
+  display: inline-block;
+  margin-top: 10px;
+  padding: 3px 9px;
+  border-radius: 999px;
+  background: rgba(255, 255, 255, 0.06);
+  border: 1px solid var(--line-subtle);
+  font-family: var(--font-mono);
+  font-size: 0.62rem;
+  color: var(--planet-accent);
+  letter-spacing: 0.06em;
+}
+
+.moon-card-stats {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 8px;
+  margin-top: 12px;
+}
+
+.moon-stat-box {
+  padding: 7px 9px;
+  border-radius: 10px;
+  background: rgba(255, 255, 255, 0.03);
+  border: 1px solid var(--line-subtle);
+  font-family: var(--font-mono);
+  font-size: 0.6rem;
+  color: var(--text-muted);
+}
+
+.moon-stat-box strong {
+  display: block;
+  margin-top: 2px;
+  font-size: 0.72rem;
+  color: var(--text-primary);
+  font-weight: 500;
+}
+
+.moon-card-fact {
+  margin: 12px 0 0;
+  font-size: 0.78rem;
+  line-height: 1.48;
+  color: var(--text-secondary);
+}
+
+/* ==========================================================================
+   Nearest Star Systems (4K HDR Interstellar Gallery)
+   ========================================================================== */
+
+.systems-section {
+  border-top: 1px solid var(--line-subtle);
+}
+
+.systems-grid {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 22px;
+}
+
+.system-card {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  border-radius: 22px;
+  overflow: hidden;
+  background: rgba(8, 11, 20, 0.68);
+  border: 1px solid var(--line-subtle);
+  text-align: left;
+  cursor: pointer;
+  padding: 0;
+  transition: transform 0.5s var(--ease-out-expo),
+              border-color 0.35s ease,
+              box-shadow 0.45s ease;
+}
+
+.system-card:hover {
+  transform: translateY(-7px);
+  border-color: color-mix(in srgb, var(--sys-accent, #7cb4ff) 65%, rgba(255,255,255,0.22));
+  box-shadow: 0 24px 60px rgba(0, 0, 0, 0.52),
+              0 0 36px color-mix(in srgb, var(--sys-accent, #7cb4ff) 22%, transparent);
+}
+
+.system-media {
+  position: relative;
+  width: 100%;
+  aspect-ratio: 16 / 9;
+  overflow: hidden;
+  background: #03050b;
+}
+
+.system-media img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  filter: contrast(1.06) saturate(1.1);
+  transition: transform 0.85s var(--ease-out-expo), filter 0.45s ease;
+}
+
+.system-card:hover .system-media img {
+  transform: scale(1.08);
+  filter: contrast(1.1) saturate(1.18) brightness(1.05);
+}
+
+.system-media::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(180deg, rgba(2,3,7,0.08) 0%, rgba(2,3,7,0.12) 55%, rgba(6,9,18,0.88) 100%);
+  pointer-events: none;
+}
+
+.system-distance-badge {
+  position: absolute;
+  top: 12px;
+  left: 12px;
+  z-index: 2;
+  padding: 4px 10px;
+  border-radius: 999px;
+  background: rgba(4, 7, 15, 0.78);
+  border: 1px solid rgba(255, 255, 255, 0.18);
+  backdrop-filter: blur(8px);
+  font-family: var(--font-mono);
+  font-size: 0.64rem;
+  letter-spacing: 0.08em;
+  color: var(--text-primary);
+}
+
+.system-hdr-badge {
+  position: absolute;
+  top: 12px;
+  right: 12px;
+  z-index: 2;
+  padding: 3px 8px;
+  border-radius: 6px;
+  background: rgba(4, 7, 15, 0.72);
+  border: 1px solid color-mix(in srgb, var(--sys-accent, #7cb4ff) 55%, transparent);
+  font-family: var(--font-mono);
+  font-size: 0.58rem;
+  letter-spacing: 0.1em;
+  color: var(--sys-accent, #7cb4ff);
+}
+
+.system-content {
+  padding: 18px 20px 20px;
+  display: flex;
+  flex-direction: column;
+  flex: 1;
+}
+
+.system-card-type {
+  font-family: var(--font-mono);
+  font-size: 0.63rem;
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+  color: var(--sys-accent, var(--text-muted));
+}
+
+.system-card-name {
+  margin-top: 6px;
+  font-size: 1.32rem;
+  font-weight: 500;
+  letter-spacing: -0.02em;
+  color: var(--text-primary);
+}
+
+.system-card-tagline {
+  margin-top: 6px;
+  font-size: 0.84rem;
+  line-height: 1.5;
+  color: var(--text-secondary);
+  flex: 1;
+}
+
+.system-card-meta {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  margin-top: 16px;
+  padding-top: 12px;
+  border-top: 1px solid var(--line-subtle);
+  font-family: var(--font-mono);
+  font-size: 0.67rem;
+  color: var(--text-muted);
+}
+
+.system-card-cta {
+  color: var(--text-primary);
+  opacity: 0.72;
+  transition: opacity 0.25s ease, transform 0.25s var(--ease-out-expo);
+}
+
+.system-card:hover .system-card-cta {
+  opacity: 1;
+  transform: translateX(4px);
+}
+
+/* Star System Deep-Dive Modal */
+.system-modal-sheet {
+  max-width: 960px;
+  padding: 0;
+  overflow: hidden;
+}
+
+.system-modal-hero {
+  position: relative;
+  width: 100%;
+  aspect-ratio: 16 / 9;
+  max-height: 290px;
+  overflow: hidden;
+  background: #020307;
+}
+
+.system-modal-hero img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  filter: contrast(1.06) saturate(1.1);
+}
+
+.system-modal-hero::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(180deg, rgba(2,3,7,0.06) 0%, rgba(2,3,7,0) 48%, rgba(6,10,20,0.96) 100%);
+  pointer-events: none;
+}
+
+.system-modal-badge {
+  position: absolute;
+  bottom: 18px;
+  left: clamp(20px, 3vw, 34px);
+  z-index: 3;
+  padding: 5px 12px;
+  border-radius: 999px;
+  background: rgba(5, 8, 16, 0.8);
+  border: 1px solid var(--line-strong);
+  backdrop-filter: blur(10px);
+  font-family: var(--font-mono);
+  font-size: 0.66rem;
+  letter-spacing: 0.1em;
+  color: var(--text-primary);
+}
+
+.system-modal-body {
+  padding: clamp(20px, 3vw, 34px);
+}
+
+.system-modal-credit {
+  text-align: left;
+  margin-top: 12px;
+}
+
+@media (max-width: 1080px) {
+  .systems-grid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
+
+@media (max-width: 640px) {
+  .systems-grid {
+    grid-template-columns: 1fr;
+  }
+
+  .modal-planet-stage {
+    min-height: 240px;
+  }
+
+  .moon-info-card {
+    right: 16px;
+    left: 16px;
+    width: auto;
+    bottom: 18px;
   }
 }
 
