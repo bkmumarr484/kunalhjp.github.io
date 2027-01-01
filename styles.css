@@ -2248,6 +2248,100 @@ footer {
   border-top: 1px solid var(--line-subtle);
 }
 
+/* Featured 15s Solar System Animated Video Post */
+.system-video-feature {
+  margin-bottom: 34px;
+  border-radius: 26px;
+  overflow: hidden;
+  background: rgba(7, 10, 19, 0.72);
+  border: 1px solid var(--line-strong);
+  box-shadow: 0 28px 70px rgba(0, 0, 0, 0.45);
+  backdrop-filter: blur(14px);
+  -webkit-backdrop-filter: blur(14px);
+}
+
+.system-video-frame {
+  position: relative;
+  width: 100%;
+  aspect-ratio: 16 / 9;
+  max-height: 540px;
+  background: #020308;
+  overflow: hidden;
+}
+
+.system-video-frame video {
+  display: block;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  background: #020308;
+}
+
+.system-video-meta {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 24px;
+  padding: clamp(20px, 3vw, 28px);
+  border-top: 1px solid var(--line-subtle);
+  flex-wrap: wrap;
+}
+
+.system-video-badges {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px;
+  margin-bottom: 10px;
+}
+
+.video-badge {
+  display: inline-flex;
+  align-items: center;
+  padding: 3px 9px;
+  border-radius: 999px;
+  border: 1px solid var(--line-subtle);
+  background: rgba(255, 255, 255, 0.04);
+  font-family: var(--font-mono);
+  font-size: 0.6rem;
+  letter-spacing: 0.1em;
+  color: var(--text-secondary);
+}
+
+.video-badge-accent {
+  border-color: rgba(90, 166, 255, 0.55);
+  background: rgba(90, 166, 255, 0.12);
+  color: #8cc2ff;
+}
+
+.system-video-title {
+  font-size: clamp(1.35rem, 2.5vw, 1.85rem);
+  font-weight: 500;
+  letter-spacing: -0.02em;
+  color: var(--text-primary);
+}
+
+.system-video-title em {
+  font-family: var(--font-serif);
+  font-style: italic;
+  font-weight: 400;
+}
+
+.system-video-desc {
+  margin-top: 8px;
+  max-width: 640px;
+  font-size: 0.88rem;
+  line-height: 1.55;
+  color: var(--text-secondary);
+}
+
+.system-video-actions {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  flex-wrap: wrap;
+}
+
 .systems-grid {
   display: grid;
   grid-template-columns: repeat(3, minmax(0, 1fr));
