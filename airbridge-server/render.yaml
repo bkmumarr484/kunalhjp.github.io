@@ -1,0 +1,19 @@
+services:
+  - type: web
+    name: airbridge-signaling
+    env: node
+    plan: free
+    buildCommand: npm install --production
+    startCommand: npm start
+    healthCheckPath: /health
+    envVars:
+      - key: ALLOWED_ORIGINS
+        value: https://kunalhjp.in
+      - key: SESSION_TTL_SECONDS
+        value: "600"
+      - key: TURN_URL
+        sync: false
+      - key: TURN_USERNAME
+        sync: false
+      - key: TURN_CREDENTIAL
+        sync: false
