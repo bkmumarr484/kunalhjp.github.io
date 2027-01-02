@@ -1004,7 +1004,9 @@
     }
     heroMoonHint.setAttribute('aria-pressed', String(heroMoonsVisible));
     heroMoonHintText.textContent = heroMoonsVisible
-      ? `Showing ${moons.length} moon${moons.length > 1 ? 's' : ''} • Tap a moon for info`
+      ? (planet.id === 'earth'
+          ? 'Tap the Moon to open 4K Mission Atlas →'
+          : `Showing ${moons.length} moon${moons.length > 1 ? 's' : ''} • Tap a moon for info`)
       : `Tap planet to orbit ${moons.length} moon${moons.length > 1 ? 's' : ''}`;
   }
 
@@ -1029,7 +1031,7 @@
       // Pause auto-tour so the user can tap & inspect orbiting moons comfortably
       autopilot = false;
       updateAutopilotUI();
-      showToast(`Tap any moon around ${p.name} to inspect it`);
+      showToast(p.id === 'earth' ? 'Tap the orbiting Moon for 4K Mission Atlas!' : `Tap any moon around ${p.name} to inspect it`);
     } else {
       heroSelectedMoonIdx = -1;
       heroMoonCard.classList.remove('is-open');
@@ -1038,11 +1040,24 @@
     updateHeroMoonHint(p);
   }
 
+  const heroMoonAtlasBtn = document.getElementById('heroMoonAtlasBtn');
+  if (heroMoonAtlasBtn) {
+    heroMoonAtlasBtn.addEventListener('click', () => {
+      if (window.LunarAtlas) window.LunarAtlas.open();
+    });
+  }
+
   function selectHeroMoon(idx) {
     const p = PLANETS[activeIndex];
     const moons = PLANET_MOONS[p.id] || [];
     const m = moons[idx];
     if (!m) return;
+
+    // Directly open full-screen 4K Lunar Mission Atlas when tapping Earth's orbiting Moon!
+    if (p.id === 'earth' && window.LunarAtlas) {
+      window.LunarAtlas.open();
+      return;
+    }
 
     heroSelectedMoonIdx = idx;
     heroMoonEls.forEach((item, i) => {
@@ -1061,6 +1076,7 @@
       <div class="moon-stat-box">Discovered<strong>${m.discovered}</strong></div>
     `;
     heroMoonFact.textContent = m.fact;
+    if (heroMoonAtlasBtn) heroMoonAtlasBtn.hidden = (p.id !== 'earth');
     heroMoonCard.classList.add('is-open');
     heroMoonCard.setAttribute('aria-hidden', 'false');
   }
@@ -1138,7 +1154,12 @@
         <div>Discovered<b>${m.discovered}</b></div>
       </div>
       <div>${m.fact}</div>
+      ${p.id === 'earth' ? '<button type="button" class="moon-atlas-cta" id="modalMoonAtlasBtn">🌕 Explore 4K Moon Atlas (37 Missions) →</button>' : ''}
     `;
+    const mBtn = document.getElementById('modalMoonAtlasBtn');
+    if (mBtn) mBtn.addEventListener('click', () => {
+      if (window.LunarAtlas) window.LunarAtlas.open();
+    });
   }
 
   function positionOrbitingMoons(items, container, t, tiltDeg = -12) {
