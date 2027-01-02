@@ -673,7 +673,7 @@
   // Start on Earth (index 2) for instant iconic first impression
   let activeIndex = 2;
   let isTransitioning = false;
-  let autopilot = true;
+  let autopilot = false;
   const AUTOPILOT_MS = 6500;
   let autopilotStart = performance.now();
   let warpBoost = 0;
@@ -1043,9 +1043,16 @@
   const heroMoonAtlasBtn = document.getElementById('heroMoonAtlasBtn');
   if (heroMoonAtlasBtn) {
     heroMoonAtlasBtn.addEventListener('click', () => {
-      if (window.LunarAtlas) window.LunarAtlas.open();
+      if (window.LunarAtlas) window.LunarAtlas.open({ mode: 'intro' });
     });
   }
+
+  const moonShowcaseBtn = document.getElementById('moonShowcaseBtn');
+  const moonShowcaseGlobe = document.getElementById('moonShowcaseGlobe');
+  const moonShowcaseMapBtn = document.getElementById('moonShowcaseMapBtn');
+  if (moonShowcaseBtn) moonShowcaseBtn.addEventListener('click', () => window.LunarAtlas && window.LunarAtlas.open({ mode: 'intro' }));
+  if (moonShowcaseGlobe) moonShowcaseGlobe.addEventListener('click', () => window.LunarAtlas && window.LunarAtlas.open({ mode: 'intro' }));
+  if (moonShowcaseMapBtn) moonShowcaseMapBtn.addEventListener('click', () => window.LunarAtlas && window.LunarAtlas.open({ mode: 'map' }));
 
   function selectHeroMoon(idx) {
     const p = PLANETS[activeIndex];
@@ -1053,9 +1060,9 @@
     const m = moons[idx];
     if (!m) return;
 
-    // Directly open full-screen 4K Lunar Mission Atlas when tapping Earth's orbiting Moon!
+    // Directly open full-screen cinematic 4K Lunar Mission Atlas when tapping Earth's orbiting Moon
     if (p.id === 'earth' && window.LunarAtlas) {
-      window.LunarAtlas.open();
+      window.LunarAtlas.open({ mode: 'intro' });
       return;
     }
 
@@ -1769,11 +1776,26 @@
   /* --------------------------------------------------------------------------
      Master Animation Loop
      -------------------------------------------------------------------------- */
+  let orreryVisible = true;
+  if ('IntersectionObserver' in window && orreryCanvas) {
+    const orreryObs = new IntersectionObserver((entries) => {
+      orreryVisible = entries[0]?.isIntersecting ?? true;
+    }, { rootMargin: '120px' });
+    orreryObs.observe(orreryCanvas);
+  }
+
   let lastFrame = performance.now();
 
   function frame(now) {
     const dt = Math.min((now - lastFrame) / 1000, 0.05);
     lastFrame = now;
+
+    // Pause heavy rendering while tab is hidden or full-screen Lunar Atlas covers viewport
+    const atlasOpen = document.body.classList.contains('lunar-atlas-open');
+    if (document.visibilityState !== 'visible' || atlasOpen) {
+      requestAnimationFrame(frame);
+      return;
+    }
 
     // 1. Decay warp boost smoothly
     warpBoost *= Math.pow(0.06, dt);
@@ -1869,8 +1891,10 @@
       }
     }
 
-    // 6. Solar System Orrery
-    renderOrrery(dt);
+    // 6. Solar System Orrery (skip redraw when scrolled offscreen)
+    if (orreryVisible) {
+      renderOrrery(dt);
+    }
 
     // 7. Interactive Orbiting Moons (Hero & Modal)
     if (!prefersReducedMotion) moonOrbitTime += dt * 0.9;

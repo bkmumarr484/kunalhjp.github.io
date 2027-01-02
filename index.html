@@ -24,8 +24,8 @@
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Instrument+Serif:ital@0;1&family=JetBrains+Mono:wght@400;500&family=Space+Grotesk:wght@400;500;600;700&display=swap" rel="stylesheet">
 
-  <link rel="stylesheet" href="styles.css">
-  <link rel="stylesheet" href="moon-atlas.css?v=1.0">
+  <link rel="stylesheet" href="styles.css?v=2.1">
+  <link rel="stylesheet" href="moon-atlas.css?v=2.2">
 </head>
 <body>
 
@@ -46,18 +46,17 @@
 
       <nav class="nav-links" aria-label="Primary navigation">
         <a href="#orrery" class="nav-link">Orbits</a>
+        <a href="#moon-showcase" class="nav-link">Moon</a>
         <a href="#atlas" class="nav-link">Atlas</a>
         <a href="#systems" class="nav-link">Systems</a>
         <a href="#calculator" class="nav-link">Gravity</a>
         <a href="play/" class="nav-link nav-link-play">Play</a>
-        <a href="#about" class="nav-link">About</a>
-        <a href="#contact" class="nav-link">Contact</a>
       </nav>
 
       <div class="nav-actions">
-        <button type="button" class="autopilot-btn is-active" id="autopilotBtn" aria-label="Toggle automatic planet tour">
-          <span class="autopilot-icon" id="autopilotIcon" aria-hidden="true">❚❚</span>
-          <span id="autopilotLabel">Tour: On</span>
+        <button type="button" class="autopilot-btn" id="autopilotBtn" aria-label="Toggle automatic planet tour">
+          <span class="autopilot-icon" id="autopilotIcon" aria-hidden="true">▶</span>
+          <span id="autopilotLabel">Tour: Off</span>
         </button>
 
         <button type="button" class="mobile-menu-btn" id="mobileMenuBtn" aria-label="Open menu" aria-expanded="false" aria-controls="mobileDrawer">
@@ -71,11 +70,12 @@
   <!-- Mobile Navigation Drawer -->
   <div class="mobile-drawer" id="mobileDrawer" aria-label="Mobile navigation">
     <a href="#hero">Showcase</a>
-    <a href="#orrery">Orbits</a>
-    <a href="#atlas">Atlas</a>
+    <a href="#orrery">Solar System</a>
+    <a href="#moon-showcase">Moon Atlas</a>
+    <a href="#atlas">Planetary Atlas</a>
     <a href="#systems">Star Systems</a>
     <a href="#calculator">Gravity Lab</a>
-    <a href="play/">Play Games</a>
+    <a href="play/">Play &amp; Tools</a>
     <a href="#about">About</a>
     <a href="#contact">Contact</a>
   </div>
@@ -186,6 +186,38 @@
             <canvas id="orreryCanvas" aria-label="Interactive animated solar system orbital map"></canvas>
             <div class="orrery-tooltip" id="orreryTooltip" role="tooltip"></div>
             <div class="orrery-hint">Click any orbiting world to inspect</div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- Dedicated Moon Mission Atlas Showcase -->
+    <section class="section moon-showcase-section" id="moon-showcase" aria-label="Lunar Mission Atlas">
+      <div class="container">
+        <div class="moon-showcase-card reveal">
+          <div class="moon-showcase-visual">
+            <button type="button" class="moon-showcase-globe" id="moonShowcaseGlobe" aria-label="Open 4K Moon Mission Atlas">
+              <img src="assets/moon/full_moon.webp" alt="High-resolution NASA Galileo photograph of the Moon" width="1200" height="1200" loading="lazy" decoding="async">
+            </button>
+          </div>
+          <div class="moon-showcase-copy">
+            <div class="section-label">Lunar Archive • 1959 — 2025</div>
+            <h2 class="section-title">Thirty-seven missions to our <em>nearest world.</em></h2>
+            <p class="section-sub">
+              Explore every crewed landing, robotic rover, sample return, and South Pole touch-down — mapped on NASA’s 4K global mosaic with authentic archival photography.
+            </p>
+            <div class="moon-showcase-metrics">
+              <div><strong>37</strong><span>Verified Missions</span></div>
+              <div><strong>6</strong><span>Crewed Landings</span></div>
+              <div><strong>8</strong><span>Nations &amp; Agencies</span></div>
+            </div>
+            <div class="moon-showcase-flags" aria-label="Participating countries">
+              🇺🇸 🇷🇺 🇨🇳 🇮🇳 🇯🇵 🇪🇺 🇮🇱 🇰🇷
+            </div>
+            <div class="moon-showcase-actions">
+              <button type="button" class="btn-primary" id="moonShowcaseBtn">Explore Moon Atlas <span aria-hidden="true">→</span></button>
+              <button type="button" class="btn-ghost" id="moonShowcaseMapBtn">4K Surface Map</button>
+            </div>
           </div>
         </div>
       </div>
@@ -372,7 +404,7 @@
 
       <div class="footer-bottom">
         <span>© 2027 Kunal • kunalhjp.in</span>
-        <span>Outer planet imagery via NASA / ESA Hubble, Cassini &amp; Voyager 2 (Public Domain)</span>
+        <span>Imagery via NASA / ESA Hubble, LRO, Galileo, Cassini &amp; Voyager 2 (Public Domain)</span>
       </div>
     </div>
   </footer>
@@ -465,7 +497,7 @@
   <!-- Toast Notification -->
   <div class="toast" id="toast" role="status" aria-live="polite"></div>
 
-  <script src="moon-atlas.js?v=1.0"></script>
-  <script src="script.js"></script>
+  <script src="moon-atlas.js?v=2.1"></script>
+  <script src="script.js?v=2.0"></script>
 </body>
 </html>

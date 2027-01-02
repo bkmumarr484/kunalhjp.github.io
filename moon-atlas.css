@@ -1,21 +1,25 @@
 /* ==========================================================================
-   Kunal — 4K Interactive Lunar Mission Atlas (moon-atlas.css)
-   Matches kunalhjp.in editorial dark-space observatory aesthetic
+   Kunal — Cinematic Lunar Mission Atlas (moon-atlas.css)
+   3 Seamless Modes: Cinematic Moon Intro • Mission Archive Cards • 4K Map
    ========================================================================== */
 
 .lunar-atlas {
   position: fixed;
   inset: 0;
   z-index: 260;
-  background: #020409;
-  color: #f4f1ea;
-  font-family: 'Space Grotesk', system-ui, sans-serif;
+  background:
+    radial-gradient(ellipse at 50% 42%, rgba(88, 118, 185, 0.12) 0%, rgba(16, 22, 40, 0.08) 42%, transparent 72%),
+    #02040a;
+  color: #f5f2eb;
+  font-family: 'Space Grotesk', system-ui, -apple-system, sans-serif;
   display: flex;
   flex-direction: column;
   opacity: 0;
   visibility: hidden;
   pointer-events: none;
-  transition: opacity 0.36s cubic-bezier(0.16, 1, 0.3, 1), visibility 0.36s ease;
+  overflow: hidden;
+  overscroll-behavior: contain;
+  transition: opacity 0.42s cubic-bezier(0.16, 1, 0.3, 1), visibility 0.42s ease;
 }
 
 .lunar-atlas.is-open {
@@ -24,38 +28,71 @@
   pointer-events: auto;
 }
 
-/* ---- Top Bar ---- */
+.la-intro,
+.la-archive-scroll,
+.la-ins-body,
+.la-map-stage {
+  overscroll-behavior: contain;
+}
+
+/* ---- Subtle Ambient Star Canvas inside Atlas ---- */
+.la-stars {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  opacity: 0.55;
+  background-image:
+    radial-gradient(1px 1px at 12% 18%, rgba(255,255,255,0.75) 50%, transparent 100%),
+    radial-gradient(1px 1px at 28% 74%, rgba(200,220,255,0.65) 50%, transparent 100%),
+    radial-gradient(1.5px 1.5px at 44% 12%, rgba(255,244,224,0.6) 50%, transparent 100%),
+    radial-gradient(1px 1px at 63% 36%, rgba(255,255,255,0.5) 50%, transparent 100%),
+    radial-gradient(1.2px 1.2px at 78% 82%, rgba(190,210,255,0.6) 50%, transparent 100%),
+    radial-gradient(1px 1px at 89% 22%, rgba(255,255,255,0.7) 50%, transparent 100%),
+    radial-gradient(1px 1px at 6% 62%, rgba(255,255,255,0.55) 50%, transparent 100%),
+    radial-gradient(1.2px 1.2px at 54% 88%, rgba(255,240,214,0.5) 50%, transparent 100%),
+    radial-gradient(1px 1px at 36% 48%, rgba(255,255,255,0.4) 50%, transparent 100%),
+    radial-gradient(1px 1px at 92% 58%, rgba(200,218,255,0.5) 50%, transparent 100%);
+}
+
+/* ---- Top Observatory Header ---- */
 .la-topbar {
   position: relative;
-  z-index: 20;
+  z-index: 30;
   display: flex;
   align-items: center;
   justify-content: space-between;
-  gap: 12px;
+  gap: 14px;
   padding: 12px clamp(14px, 3vw, 28px);
-  background: linear-gradient(180deg, rgba(4, 7, 14, 0.94) 0%, rgba(4, 7, 14, 0.72) 100%);
-  border-bottom: 1px solid rgba(255, 255, 255, 0.1);
-  backdrop-filter: blur(14px);
+  background: rgba(3, 6, 13, 0.78);
+  border-bottom: 1px solid rgba(255, 255, 255, 0.08);
+  backdrop-filter: blur(18px);
+  -webkit-backdrop-filter: blur(18px);
+  flex-shrink: 0;
 }
 
 .la-title-wrap {
   display: flex;
   align-items: center;
-  gap: 12px;
+  gap: 11px;
   min-width: 0;
+  background: none;
+  border: none;
+  color: inherit;
+  text-align: left;
+  cursor: pointer;
 }
 
 .la-moon-badge {
-  width: 34px;
-  height: 34px;
+  width: 28px;
+  height: 28px;
   border-radius: 50%;
-  background: radial-gradient(circle at 32% 28%, #eef0f4 0%, #9fa6b2 55%, #3f444f 100%);
-  box-shadow: 0 0 18px rgba(210, 222, 242, 0.35);
+  background: radial-gradient(circle at 30% 26%, #f2f4f8 0%, #a5adba 54%, #3c424d 100%);
+  box-shadow: 0 0 18px rgba(190, 210, 245, 0.28);
   flex-shrink: 0;
 }
 
 .la-title {
-  font-size: clamp(0.95rem, 2vw, 1.25rem);
+  font-size: clamp(0.95rem, 1.8vw, 1.15rem);
   font-weight: 600;
   letter-spacing: -0.02em;
   line-height: 1.1;
@@ -66,110 +103,373 @@
   font-family: 'Instrument Serif', Georgia, serif;
   font-style: italic;
   font-weight: 400;
-  color: #d9b382;
+  color: #d8b98a;
 }
 
 .la-sub {
   font-family: 'JetBrains Mono', monospace;
-  font-size: 0.64rem;
+  font-size: 0.6rem;
   letter-spacing: 0.1em;
-  color: rgba(244, 241, 234, 0.62);
+  color: rgba(245, 242, 235, 0.54);
   text-transform: uppercase;
   display: flex;
   align-items: center;
-  gap: 8px;
+  gap: 7px;
+  margin-top: 2px;
 }
 
 .la-res-pill {
-  padding: 2px 7px;
+  padding: 1px 6px;
   border-radius: 999px;
-  background: rgba(16, 185, 129, 0.16);
-  border: 1px solid rgba(16, 185, 129, 0.42);
+  background: rgba(16, 185, 129, 0.14);
+  border: 1px solid rgba(16, 185, 129, 0.35);
   color: #6ee7b7;
-  font-size: 0.58rem;
+  font-size: 0.55rem;
 }
 
 .la-res-pill.is-loading {
-  background: rgba(245, 158, 11, 0.16);
-  border-color: rgba(245, 158, 11, 0.42);
-  color: #fde68a;
+  background: rgba(216, 185, 138, 0.14);
+  border-color: rgba(216, 185, 138, 0.35);
+  color: #ebd5b0;
 }
 
-.la-top-actions {
-  display: flex;
+/* Segmented Mode Switcher: Overview | Archive | 4K Map */
+.la-mode-switch {
+  display: inline-flex;
   align-items: center;
-  gap: 8px;
-}
-
-.la-search {
-  width: min(210px, 28vw);
-  background: rgba(255, 255, 255, 0.06);
-  border: 1px solid rgba(255, 255, 255, 0.14);
+  gap: 2px;
+  padding: 3px;
   border-radius: 999px;
-  padding: 7px 14px;
-  color: #f4f1ea;
-  font-family: inherit;
-  font-size: 0.78rem;
-  outline: none;
-  transition: border-color 0.2s, background 0.2s;
+  background: rgba(255, 255, 255, 0.045);
+  border: 1px solid rgba(255, 255, 255, 0.1);
 }
 
-.la-search:focus {
-  border-color: #d9b382;
-  background: rgba(255, 255, 255, 0.1);
+.la-mode-btn {
+  border: none;
+  background: transparent;
+  color: rgba(245, 242, 235, 0.65);
+  font-family: inherit;
+  font-size: 0.74rem;
+  font-weight: 500;
+  padding: 6px 14px;
+  border-radius: 999px;
+  cursor: pointer;
+  white-space: nowrap;
+  transition: background 0.22s, color 0.22s;
+}
+
+.la-mode-btn:hover { color: #fff; }
+.la-mode-btn.is-active {
+  background: rgba(245, 242, 235, 0.94);
+  color: #060910;
+  font-weight: 600;
 }
 
 .la-close {
   width: 36px;
   height: 36px;
   border-radius: 50%;
-  border: 1px solid rgba(255, 255, 255, 0.2);
-  background: rgba(255, 255, 255, 0.06);
-  color: #f4f1ea;
+  border: 1px solid rgba(255, 255, 255, 0.16);
+  background: rgba(255, 255, 255, 0.04);
+  color: #f5f2eb;
   font-size: 1.25rem;
   line-height: 1;
   cursor: pointer;
+  flex-shrink: 0;
   transition: background 0.2s, border-color 0.2s, transform 0.2s;
 }
 
 .la-close:hover {
-  background: rgba(255, 255, 255, 0.16);
-  border-color: rgba(255, 255, 255, 0.4);
+  background: rgba(255, 255, 255, 0.14);
+  border-color: rgba(255, 255, 255, 0.36);
   transform: rotate(90deg);
 }
 
-/* ---- Filter Bar ---- */
+/* Shared View Panes */
+.la-view {
+  position: relative;
+  flex: 1;
+  min-height: 0;
+  display: none;
+  flex-direction: column;
+}
+
+.la-view.is-active { display: flex; }
+
+/* ==========================================================================
+   VIEW 1: CINEMATIC FULL-MOON OPENING
+   ========================================================================== */
+.la-intro {
+  align-items: center;
+  justify-content: center;
+  padding: clamp(20px, 4vw, 48px);
+  overflow-y: auto;
+}
+
+.la-intro-grid {
+  position: relative;
+  z-index: 2;
+  max-width: 1180px;
+  width: 100%;
+  display: grid;
+  grid-template-columns: 1.05fr 0.95fr;
+  gap: clamp(28px, 5vw, 72px);
+  align-items: center;
+}
+
+.la-intro-globe-col {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 20px;
+}
+
+.la-globe-stage {
+  position: relative;
+  width: min(460px, 74vw);
+  aspect-ratio: 1;
+  display: grid;
+  place-items: center;
+}
+
+.la-globe-halo {
+  position: absolute;
+  inset: -14%;
+  border-radius: 50%;
+  background: radial-gradient(circle, rgba(168, 194, 240, 0.16) 0%, rgba(120, 140, 210, 0.05) 42%, transparent 68%);
+  pointer-events: none;
+}
+
+.la-globe-ring {
+  position: absolute;
+  inset: -5%;
+  border-radius: 50%;
+  border: 1px solid rgba(255, 255, 255, 0.07);
+  pointer-events: none;
+}
+
+.la-globe-img {
+  position: relative;
+  width: 100%;
+  height: 100%;
+  border-radius: 50%;
+  object-fit: cover;
+  filter: saturate(0.32) contrast(1.06) brightness(0.98);
+  box-shadow:
+    inset -32px -28px 68px rgba(0, 0, 0, 0.72),
+    0 24px 80px rgba(0, 0, 0, 0.85);
+  transition: opacity 0.35s ease, transform 0.6s cubic-bezier(0.16, 1, 0.3, 1);
+  animation: laMoonFloat 10s ease-in-out infinite;
+}
+
+@keyframes laMoonFloat {
+  0%, 100% { transform: translateY(0); }
+  50% { transform: translateY(-8px); }
+}
+
+.la-hemi-switch {
+  display: inline-flex;
+  gap: 4px;
+  padding: 4px;
+  border-radius: 999px;
+  background: rgba(255, 255, 255, 0.045);
+  border: 1px solid rgba(255, 255, 255, 0.12);
+}
+
+.la-hemi-switch button {
+  border: none;
+  background: transparent;
+  color: rgba(245, 242, 235, 0.68);
+  font-family: 'JetBrains Mono', monospace;
+  font-size: 0.68rem;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  padding: 6px 14px;
+  border-radius: 999px;
+  cursor: pointer;
+  transition: all 0.2s;
+}
+
+.la-hemi-switch button.is-active {
+  background: rgba(216, 185, 138, 0.18);
+  color: #f4dec0;
+}
+
+.la-intro-copy {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 18px;
+}
+
+.la-intro-kicker {
+  font-family: 'JetBrains Mono', monospace;
+  font-size: 0.7rem;
+  letter-spacing: 0.18em;
+  text-transform: uppercase;
+  color: #d8b98a;
+  display: inline-flex;
+  align-items: center;
+  gap: 10px;
+}
+
+.la-intro-kicker::before {
+  content: '';
+  width: 28px;
+  height: 1px;
+  background: rgba(216, 185, 138, 0.65);
+}
+
+.la-intro-title {
+  font-size: clamp(2.8rem, 5.8vw, 4.9rem);
+  font-weight: 600;
+  line-height: 0.96;
+  letter-spacing: -0.035em;
+}
+
+.la-intro-title em {
+  font-family: 'Instrument Serif', Georgia, serif;
+  font-style: italic;
+  font-weight: 400;
+  color: rgba(245, 242, 235, 0.88);
+}
+
+.la-intro-lead {
+  font-size: clamp(0.96rem, 1.3vw, 1.06rem);
+  line-height: 1.68;
+  color: rgba(245, 242, 235, 0.68);
+  max-width: 470px;
+}
+
+.la-intro-metrics {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 24px;
+  padding: 18px 0;
+  border-top: 1px solid rgba(255, 255, 255, 0.1);
+  border-bottom: 1px solid rgba(255, 255, 255, 0.1);
+  width: 100%;
+  max-width: 460px;
+}
+
+.la-metric strong {
+  display: block;
+  font-size: 1.55rem;
+  font-weight: 600;
+  letter-spacing: -0.03em;
+  color: #f5f2eb;
+}
+
+.la-metric span {
+  font-family: 'JetBrains Mono', monospace;
+  font-size: 0.62rem;
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+  color: rgba(245, 242, 235, 0.52);
+}
+
+.la-intro-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 12px;
+  margin-top: 4px;
+}
+
+.la-btn-primary {
+  border: 1px solid rgba(255, 245, 224, 0.6);
+  background: #f5f2eb;
+  color: #060910;
+  font-family: inherit;
+  font-size: 0.9rem;
+  font-weight: 600;
+  padding: 13px 26px;
+  border-radius: 999px;
+  cursor: pointer;
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  transition: transform 0.22s cubic-bezier(0.16, 1, 0.3, 1), background 0.2s, box-shadow 0.25s;
+}
+
+.la-btn-primary:hover {
+  transform: translateY(-2px);
+  background: #fff;
+  box-shadow: 0 12px 32px rgba(216, 185, 138, 0.24);
+}
+
+.la-btn-ghost {
+  border: 1px solid rgba(255, 255, 255, 0.18);
+  background: rgba(255, 255, 255, 0.04);
+  color: #f5f2eb;
+  font-family: inherit;
+  font-size: 0.88rem;
+  font-weight: 500;
+  padding: 13px 22px;
+  border-radius: 999px;
+  cursor: pointer;
+  transition: border-color 0.2s, background 0.2s;
+}
+
+.la-btn-ghost:hover {
+  border-color: rgba(255, 255, 255, 0.42);
+  background: rgba(255, 255, 255, 0.1);
+}
+
+.la-nations-strip {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 10px;
+  font-size: 1.05rem;
+  opacity: 0.82;
+  align-items: center;
+}
+
+.la-nations-strip small {
+  font-family: 'JetBrains Mono', monospace;
+  font-size: 0.62rem;
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+  color: rgba(245, 242, 235, 0.48);
+  margin-left: 4px;
+}
+
+/* ==========================================================================
+   SHARED FILTER BAR (Archive + Map)
+   ========================================================================== */
 .la-filterbar {
   position: relative;
-  z-index: 19;
+  z-index: 20;
   display: flex;
   align-items: center;
   justify-content: space-between;
-  gap: 8px;
-  padding: 7px clamp(12px, 2vw, 22px);
-  background: rgba(6, 10, 18, 0.86);
+  gap: 10px;
+  padding: 9px clamp(14px, 3vw, 28px);
+  background: rgba(5, 9, 18, 0.88);
   border-bottom: 1px solid rgba(255, 255, 255, 0.08);
-  overflow-x: auto;
-  scrollbar-width: none;
+  flex-wrap: wrap;
+  flex-shrink: 0;
 }
-
-.la-filterbar::-webkit-scrollbar { display: none; }
 
 .la-pills {
   display: flex;
   align-items: center;
   gap: 5px;
-  flex-shrink: 0;
+  overflow-x: auto;
+  scrollbar-width: none;
+  max-width: 100%;
+  padding-bottom: 1px;
 }
 
+.la-pills::-webkit-scrollbar { display: none; }
+
 .la-pill {
-  border: 1px solid rgba(255, 255, 255, 0.14);
-  background: rgba(255, 255, 255, 0.04);
-  color: rgba(244, 241, 234, 0.78);
+  border: 1px solid rgba(255, 255, 255, 0.12);
+  background: rgba(255, 255, 255, 0.03);
+  color: rgba(245, 242, 235, 0.72);
   font-family: inherit;
-  font-size: 0.68rem;
+  font-size: 0.7rem;
   font-weight: 500;
-  padding: 4px 8px;
+  padding: 5px 10px;
   border-radius: 999px;
   cursor: pointer;
   white-space: nowrap;
@@ -180,37 +480,257 @@
 }
 
 .la-pill:hover {
-  border-color: rgba(255, 255, 255, 0.34);
+  border-color: rgba(255, 255, 255, 0.3);
   color: #fff;
 }
 
 .la-pill.is-active {
-  background: rgba(217, 179, 130, 0.2);
-  border-color: #d9b382;
-  color: #fdecc8;
+  background: rgba(216, 185, 138, 0.18);
+  border-color: rgba(216, 185, 138, 0.75);
+  color: #f6e2c2;
 }
 
 .la-pill .la-cnt {
   font-family: 'JetBrains Mono', monospace;
-  font-size: 0.62rem;
-  opacity: 0.75;
+  font-size: 0.58rem;
+  opacity: 0.7;
 }
 
-.la-view-btns {
+.la-filter-right {
   display: flex;
   align-items: center;
-  gap: 6px;
-  flex-shrink: 0;
+  gap: 8px;
+  flex-wrap: wrap;
 }
 
-/* ---- Main Map Viewport ---- */
+.la-search {
+  width: 185px;
+  background: rgba(255, 255, 255, 0.05);
+  border: 1px solid rgba(255, 255, 255, 0.12);
+  border-radius: 999px;
+  padding: 6px 13px;
+  color: #f5f2eb;
+  font-family: inherit;
+  font-size: 0.74rem;
+  outline: none;
+  transition: border-color 0.2s, background 0.2s;
+}
+
+.la-search:focus {
+  border-color: #d8b98a;
+  background: rgba(255, 255, 255, 0.08);
+}
+
+.la-select {
+  background: rgba(12, 18, 30, 0.92);
+  border: 1px solid rgba(255, 255, 255, 0.12);
+  border-radius: 999px;
+  padding: 6px 11px;
+  color: rgba(245, 242, 235, 0.86);
+  font-family: inherit;
+  font-size: 0.72rem;
+  outline: none;
+  cursor: pointer;
+}
+
+.la-select option {
+  background: #0a101d;
+  color: #f5f2eb;
+}
+
+/* ==========================================================================
+   VIEW 2: MISSION ARCHIVE CARDS GRID
+   ========================================================================== */
+.la-archive-scroll {
+  flex: 1;
+  overflow-y: auto;
+  padding: 24px clamp(14px, 3vw, 32px) 48px;
+}
+
+.la-archive-meta {
+  max-width: 1320px;
+  margin: 0 auto 18px;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  font-family: 'JetBrains Mono', monospace;
+  font-size: 0.68rem;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: rgba(245, 242, 235, 0.54);
+}
+
+.la-cards-grid {
+  max-width: 1320px;
+  margin: 0 auto;
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 18px;
+}
+
+.la-card {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  text-align: left;
+  border-radius: 20px;
+  overflow: hidden;
+  border: 1px solid rgba(255, 255, 255, 0.09);
+  background: rgba(9, 14, 24, 0.84);
+  color: inherit;
+  cursor: pointer;
+  padding: 0;
+  transition: transform 0.32s cubic-bezier(0.16, 1, 0.3, 1), border-color 0.25s, box-shadow 0.3s;
+}
+
+.la-card:hover {
+  transform: translateY(-4px);
+  border-color: rgba(216, 185, 138, 0.45);
+  box-shadow: 0 20px 52px rgba(0, 0, 0, 0.55);
+}
+
+.la-card:focus-visible {
+  outline: 2px solid #d8b98a;
+  outline-offset: 2px;
+}
+
+.la-card-thumb {
+  position: relative;
+  width: 100%;
+  aspect-ratio: 16 / 10;
+  background: #060a12;
+  overflow: hidden;
+}
+
+.la-card-thumb img,
+.la-card-thumb canvas {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  display: block;
+  transition: transform 0.5s cubic-bezier(0.16, 1, 0.3, 1);
+}
+
+.la-card:hover .la-card-thumb img,
+.la-card:hover .la-card-thumb canvas {
+  transform: scale(1.04);
+}
+
+.la-card-img-tag {
+  position: absolute;
+  top: 10px;
+  left: 10px;
+  padding: 3px 8px;
+  border-radius: 999px;
+  background: rgba(4, 7, 14, 0.78);
+  border: 1px solid rgba(255, 255, 255, 0.16);
+  backdrop-filter: blur(8px);
+  font-family: 'JetBrains Mono', monospace;
+  font-size: 0.56rem;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: rgba(245, 242, 235, 0.85);
+}
+
+.la-card-year {
+  position: absolute;
+  top: 10px;
+  right: 10px;
+  padding: 3px 9px;
+  border-radius: 999px;
+  background: rgba(4, 7, 14, 0.82);
+  border: 1px solid rgba(255, 255, 255, 0.14);
+  font-family: 'JetBrains Mono', monospace;
+  font-size: 0.62rem;
+  font-weight: 600;
+  color: #f5f2eb;
+}
+
+.la-card-body {
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  padding: 16px 18px 18px;
+}
+
+.la-card-meta {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  font-family: 'JetBrains Mono', monospace;
+  font-size: 0.64rem;
+  color: rgba(245, 242, 235, 0.62);
+}
+
+.la-card-country {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+}
+
+.la-card-title {
+  font-size: 1.18rem;
+  font-weight: 600;
+  letter-spacing: -0.02em;
+  line-height: 1.18;
+}
+
+.la-card-site {
+  font-size: 0.8rem;
+  color: rgba(245, 242, 235, 0.58);
+  line-height: 1.4;
+}
+
+.la-card-foot {
+  margin-top: auto;
+  padding-top: 10px;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  border-top: 1px solid rgba(255, 255, 255, 0.06);
+}
+
+.la-status-dot {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  font-family: 'JetBrains Mono', monospace;
+  font-size: 0.6rem;
+  text-transform: uppercase;
+  color: rgba(245, 242, 235, 0.72);
+}
+
+.la-status-dot::before {
+  content: '';
+  width: 6px;
+  height: 6px;
+  border-radius: 50%;
+  background: #10b981;
+}
+
+.la-status-dot.is-partial::before { background: #f59e0b; }
+.la-status-dot.is-impact::before { background: #fb7185; }
+
+.la-empty-state {
+  max-width: 1320px;
+  margin: 48px auto;
+  text-align: center;
+  color: rgba(245, 242, 235, 0.56);
+  font-size: 0.95rem;
+}
+
+/* ==========================================================================
+   VIEW 3: INTERACTIVE 4K SURFACE MAP
+   ========================================================================== */
 .la-stage {
   position: relative;
   flex: 1;
   overflow: hidden;
-  background:
-    radial-gradient(circle at 20% 25%, rgba(255, 255, 255, 0.04) 0%, transparent 40%),
-    #03050a;
+  background: #020408;
   cursor: grab;
   touch-action: none;
   user-select: none;
@@ -236,17 +756,16 @@
   object-fit: cover;
   display: block;
   pointer-events: none;
-  filter: contrast(1.06) brightness(0.98);
+  filter: contrast(1.06) brightness(0.96);
 }
 
-/* Subtle Longitude / Hemisphere Grid Overlay */
 .la-grid-overlay {
   position: absolute;
   inset: 0;
   pointer-events: none;
   background-image:
-    linear-gradient(to right, rgba(255, 255, 255, 0.06) 1px, transparent 1px),
-    linear-gradient(to bottom, rgba(255, 255, 255, 0.06) 1px, transparent 1px);
+    linear-gradient(to right, rgba(255, 255, 255, 0.05) 1px, transparent 1px),
+    linear-gradient(to bottom, rgba(255, 255, 255, 0.05) 1px, transparent 1px);
   background-size: 12.5% 16.6667%;
 }
 
@@ -254,10 +773,10 @@
   position: absolute;
   top: 16px;
   font-family: 'JetBrains Mono', monospace;
-  font-size: 13px;
-  letter-spacing: 0.22em;
+  font-size: 12px;
+  letter-spacing: 0.2em;
   text-transform: uppercase;
-  color: rgba(244, 241, 234, 0.48);
+  color: rgba(245, 242, 235, 0.45);
   text-shadow: 0 2px 8px rgba(0, 0, 0, 0.9);
   pointer-events: none;
   transform: translateX(-50%);
@@ -268,18 +787,17 @@
   top: 0;
   bottom: 0;
   width: 1px;
-  border-left: 1px dashed rgba(217, 179, 130, 0.35);
+  border-left: 1px dashed rgba(216, 185, 138, 0.3);
   pointer-events: none;
 }
 
-/* Lunar Landmark Labels */
 .la-landmark {
   position: absolute;
   transform: translate(-50%, -50%);
   font-family: 'Instrument Serif', Georgia, serif;
   font-style: italic;
   font-size: 18px;
-  color: rgba(244, 241, 234, 0.52);
+  color: rgba(245, 242, 235, 0.46);
   text-shadow: 0 2px 10px rgba(0, 0, 0, 0.95);
   white-space: nowrap;
   pointer-events: none;
@@ -288,63 +806,64 @@
 
 .la-landmarks-hidden .la-landmark { opacity: 0; }
 
-/* ---- Mission Pins with Country Flags ---- */
+/* Minimal Clean Map Pins — dot+flag at low zoom, label reveals when zoomed/hovered! */
 .la-pin {
   position: absolute;
   transform: translate(-50%, -50%) scale(var(--inv-scale, 1));
   transform-origin: center center;
   z-index: 4;
-  border: 1.5px solid rgba(255, 255, 255, 0.68);
-  background: rgba(8, 12, 22, 0.88);
+  border: 1.5px solid rgba(255, 255, 255, 0.65);
+  background: rgba(6, 10, 20, 0.9);
   color: #fff;
-  padding: 2px 6px 2px 4px;
+  padding: 2px 4px;
   border-radius: 999px;
   display: inline-flex;
   align-items: center;
   gap: 4px;
   font-family: 'JetBrains Mono', monospace;
   font-size: 10px;
-  font-weight: 700;
+  font-weight: 600;
   cursor: pointer;
   white-space: nowrap;
-  box-shadow: 0 4px 16px rgba(0, 0, 0, 0.65);
-  transition: box-shadow 0.2s, border-color 0.2s, background 0.2s, opacity 0.2s;
+  box-shadow: 0 4px 14px rgba(0, 0, 0, 0.7);
+  transition: border-color 0.2s, background 0.2s, box-shadow 0.2s, opacity 0.2s;
+}
+
+.la-pin-label {
+  display: none;
+}
+
+.la-map-world.is-zoomed .la-pin-label,
+.la-pin:hover .la-pin-label,
+.la-pin.is-selected .la-pin-label {
+  display: inline;
+  padding-right: 3px;
 }
 
 .la-pin:hover {
-  z-index: 12;
+  z-index: 16;
   border-color: #fde68a;
-  background: rgba(16, 22, 38, 0.98);
-  box-shadow: 0 0 0 4px rgba(217, 179, 130, 0.28), 0 8px 22px rgba(0, 0, 0, 0.75);
+  background: rgba(14, 20, 36, 0.98);
+  box-shadow: 0 0 0 4px rgba(216, 185, 138, 0.28), 0 8px 22px rgba(0, 0, 0, 0.8);
 }
 
 .la-pin.is-crewed {
   border-color: #fbbf24;
-  background: rgba(34, 24, 8, 0.92);
-  box-shadow: 0 0 0 3px rgba(251, 191, 36, 0.28), 0 6px 20px rgba(0, 0, 0, 0.7);
-}
-
-.la-pin.is-crewed::after {
-  content: '';
-  position: absolute;
-  inset: -5px;
-  border-radius: 999px;
-  border: 1.5px solid rgba(251, 191, 36, 0.6);
-  animation: laPulse 2.4s ease-out infinite;
-  pointer-events: none;
+  background: rgba(34, 24, 8, 0.94);
+  box-shadow: 0 0 0 3px rgba(251, 191, 36, 0.24), 0 6px 18px rgba(0, 0, 0, 0.75);
 }
 
 .la-pin.is-india {
   border-color: #fb923c;
-  box-shadow: 0 0 0 3px rgba(251, 146, 60, 0.28), 0 6px 20px rgba(0, 0, 0, 0.7);
+  box-shadow: 0 0 0 3px rgba(251, 146, 60, 0.22), 0 6px 18px rgba(0, 0, 0, 0.75);
 }
 
 .la-pin.is-selected {
-  z-index: 18;
+  z-index: 20;
   border-color: #fff;
-  background: #d9b382;
-  color: #0b0e14;
-  box-shadow: 0 0 0 6px rgba(217, 179, 130, 0.4), 0 10px 30px rgba(0, 0, 0, 0.8);
+  background: #d8b98a;
+  color: #070a10;
+  box-shadow: 0 0 0 6px rgba(216, 185, 138, 0.36), 0 10px 28px rgba(0, 0, 0, 0.85);
 }
 
 .la-pin.is-filtered-out {
@@ -357,12 +876,6 @@
   line-height: 1;
 }
 
-@keyframes laPulse {
-  0% { transform: scale(1); opacity: 0.8; }
-  100% { transform: scale(1.48); opacity: 0; }
-}
-
-/* ---- Bottom-left Zoom Controls & Coords ---- */
 .la-controls {
   position: absolute;
   left: 16px;
@@ -371,12 +884,13 @@
   display: flex;
   align-items: center;
   gap: 8px;
+  flex-wrap: wrap;
 }
 
 .la-zoom-group {
   display: inline-flex;
-  background: rgba(8, 12, 22, 0.86);
-  border: 1px solid rgba(255, 255, 255, 0.16);
+  background: rgba(6, 10, 20, 0.86);
+  border: 1px solid rgba(255, 255, 255, 0.14);
   backdrop-filter: blur(12px);
   border-radius: 999px;
   overflow: hidden;
@@ -387,9 +901,9 @@
   height: 34px;
   border: none;
   background: transparent;
-  color: #f4f1ea;
+  color: #f5f2eb;
   font-size: 1rem;
-  font-weight: 700;
+  font-weight: 600;
   cursor: pointer;
   transition: background 0.18s;
 }
@@ -399,35 +913,51 @@
 .la-coord-pill {
   padding: 8px 13px;
   border-radius: 999px;
-  background: rgba(8, 12, 22, 0.82);
-  border: 1px solid rgba(255, 255, 255, 0.14);
+  background: rgba(6, 10, 20, 0.82);
+  border: 1px solid rgba(255, 255, 255, 0.12);
   backdrop-filter: blur(12px);
   font-family: 'JetBrains Mono', monospace;
-  font-size: 0.68rem;
-  color: rgba(244, 241, 234, 0.8);
+  font-size: 0.66rem;
+  color: rgba(245, 242, 235, 0.8);
 }
 
-/* ---- Floating Mission Inspector Drawer ---- */
+/* ==========================================================================
+   UNIFIED MISSION DETAIL DRAWER (Works over Intro, Archive, AND Map!)
+   ========================================================================== */
+.la-detail-backdrop {
+  position: fixed;
+  inset: 0;
+  z-index: 280;
+  background: rgba(2, 4, 10, 0.62);
+  backdrop-filter: blur(8px);
+  display: flex;
+  justify-content: flex-end;
+  opacity: 0;
+  visibility: hidden;
+  pointer-events: none;
+  transition: opacity 0.28s ease, visibility 0.28s ease;
+}
+
+.la-detail-backdrop.is-open {
+  opacity: 1;
+  visibility: visible;
+  pointer-events: auto;
+}
+
 .la-inspector {
-  position: absolute;
-  top: 16px;
-  right: 16px;
-  bottom: 16px;
-  width: min(390px, calc(100vw - 32px));
-  z-index: 25;
-  background: rgba(7, 11, 20, 0.94);
-  border: 1px solid rgba(255, 255, 255, 0.18);
-  backdrop-filter: blur(22px);
-  border-radius: 22px;
+  width: min(460px, 100%);
+  height: 100%;
+  background: rgba(7, 11, 20, 0.97);
+  border-left: 1px solid rgba(255, 255, 255, 0.14);
   display: flex;
   flex-direction: column;
   overflow: hidden;
-  box-shadow: 0 28px 80px rgba(0, 0, 0, 0.72);
-  transform: translateX(calc(100% + 28px));
-  transition: transform 0.34s cubic-bezier(0.16, 1, 0.3, 1);
+  box-shadow: -24px 0 80px rgba(0, 0, 0, 0.72);
+  transform: translateX(100%);
+  transition: transform 0.36s cubic-bezier(0.16, 1, 0.3, 1);
 }
 
-.la-inspector.is-open { transform: translateX(0); }
+.la-detail-backdrop.is-open .la-inspector { transform: translateX(0); }
 
 .la-ins-media {
   position: relative;
@@ -451,25 +981,25 @@
 
 .la-ins-media-close {
   position: absolute;
-  top: 10px;
-  right: 10px;
-  width: 30px;
-  height: 30px;
+  top: 12px;
+  right: 12px;
+  width: 34px;
+  height: 34px;
   border-radius: 50%;
   border: 1px solid rgba(255, 255, 255, 0.28);
-  background: rgba(5, 8, 16, 0.72);
+  background: rgba(5, 8, 16, 0.78);
   color: #fff;
-  font-size: 1.05rem;
+  font-size: 1.15rem;
   cursor: pointer;
   z-index: 5;
 }
 
 .la-ins-media-toggle {
   position: absolute;
-  left: 10px;
-  bottom: 10px;
+  left: 12px;
+  bottom: 12px;
   display: inline-flex;
-  background: rgba(5, 8, 16, 0.78);
+  background: rgba(5, 8, 16, 0.82);
   border: 1px solid rgba(255, 255, 255, 0.2);
   border-radius: 999px;
   padding: 2px;
@@ -479,7 +1009,7 @@
 .la-ins-media-toggle button {
   border: none;
   background: transparent;
-  color: rgba(244, 241, 234, 0.72);
+  color: rgba(245, 242, 235, 0.72);
   font-family: 'JetBrains Mono', monospace;
   font-size: 0.62rem;
   font-weight: 600;
@@ -489,31 +1019,31 @@
 }
 
 .la-ins-media-toggle button.is-active {
-  background: #d9b382;
-  color: #090c12;
+  background: #d8b98a;
+  color: #080b12;
 }
 
 .la-ins-caption {
   position: absolute;
-  right: 10px;
-  bottom: 10px;
-  background: rgba(5, 8, 16, 0.72);
+  right: 12px;
+  bottom: 12px;
+  background: rgba(5, 8, 16, 0.78);
   border: 1px solid rgba(255, 255, 255, 0.14);
-  padding: 3px 8px;
+  padding: 3px 9px;
   border-radius: 999px;
   font-family: 'JetBrains Mono', monospace;
   font-size: 0.56rem;
-  color: rgba(244, 241, 234, 0.8);
+  color: rgba(245, 242, 235, 0.84);
   z-index: 5;
 }
 
 .la-ins-body {
   flex: 1;
   overflow-y: auto;
-  padding: 18px 20px;
+  padding: 22px 24px;
   display: flex;
   flex-direction: column;
-  gap: 12px;
+  gap: 14px;
 }
 
 .la-ins-country {
@@ -524,15 +1054,15 @@
   font-size: 0.7rem;
   letter-spacing: 0.08em;
   text-transform: uppercase;
-  color: rgba(244, 241, 234, 0.78);
+  color: rgba(245, 242, 235, 0.76);
 }
 
-.la-ins-country .la-big-flag { font-size: 1.25rem; }
+.la-ins-country .la-big-flag { font-size: 1.3rem; }
 
 .la-ins-name {
-  font-size: 1.55rem;
+  font-size: 1.75rem;
   font-weight: 600;
-  letter-spacing: -0.025em;
+  letter-spacing: -0.028em;
   line-height: 1.08;
 }
 
@@ -543,20 +1073,20 @@
 }
 
 .la-badge {
-  padding: 3px 9px;
+  padding: 3px 10px;
   border-radius: 999px;
   font-family: 'JetBrains Mono', monospace;
-  font-size: 0.62rem;
+  font-size: 0.61rem;
   font-weight: 600;
   text-transform: uppercase;
-  background: rgba(255, 255, 255, 0.08);
-  border: 1px solid rgba(255, 255, 255, 0.16);
+  background: rgba(255, 255, 255, 0.07);
+  border: 1px solid rgba(255, 255, 255, 0.15);
 }
 
-.la-badge.is-crewed { background: rgba(251, 191, 36, 0.18); border-color: rgba(251, 191, 36, 0.5); color: #fde68a; }
-.la-badge.is-success { background: rgba(16, 185, 129, 0.16); border-color: rgba(16, 185, 129, 0.45); color: #6ee7b7; }
-.la-badge.is-partial { background: rgba(245, 158, 11, 0.16); border-color: rgba(245, 158, 11, 0.45); color: #fcd34d; }
-.la-badge.is-impact { background: rgba(244, 63, 94, 0.16); border-color: rgba(244, 63, 94, 0.45); color: #fda4af; }
+.la-badge.is-crewed { background: rgba(251, 191, 36, 0.16); border-color: rgba(251, 191, 36, 0.45); color: #fde68a; }
+.la-badge.is-success { background: rgba(16, 185, 129, 0.14); border-color: rgba(16, 185, 129, 0.42); color: #6ee7b7; }
+.la-badge.is-partial { background: rgba(245, 158, 11, 0.14); border-color: rgba(245, 158, 11, 0.42); color: #fcd34d; }
+.la-badge.is-impact { background: rgba(244, 63, 94, 0.14); border-color: rgba(244, 63, 94, 0.42); color: #fda4af; }
 
 .la-ins-grid {
   display: grid;
@@ -565,73 +1095,79 @@
 }
 
 .la-stat {
-  padding: 9px 11px;
+  padding: 10px 12px;
   border-radius: 12px;
-  background: rgba(255, 255, 255, 0.04);
+  background: rgba(255, 255, 255, 0.035);
   border: 1px solid rgba(255, 255, 255, 0.08);
 }
 
 .la-stat small {
   display: block;
   font-family: 'JetBrains Mono', monospace;
-  font-size: 0.58rem;
+  font-size: 0.57rem;
   text-transform: uppercase;
-  color: rgba(244, 241, 234, 0.55);
+  color: rgba(245, 242, 235, 0.52);
   margin-bottom: 3px;
 }
 
 .la-stat strong {
-  font-size: 0.8rem;
+  font-size: 0.82rem;
   font-weight: 600;
-  color: #f4f1ea;
+  color: #f5f2eb;
+}
+
+.la-ins-highlight {
+  padding: 12px 14px;
+  border-radius: 14px;
+  background: rgba(216, 185, 138, 0.08);
+  border: 1px solid rgba(216, 185, 138, 0.26);
+  font-size: 0.83rem;
+  line-height: 1.5;
+  color: #f6e4c5;
 }
 
 .la-ins-desc {
-  font-size: 0.88rem;
-  line-height: 1.58;
-  color: rgba(244, 241, 234, 0.82);
-}
-
-.la-ins-crew {
-  padding: 10px 12px;
-  border-radius: 12px;
-  background: rgba(217, 179, 130, 0.09);
-  border: 1px solid rgba(217, 179, 130, 0.28);
-  font-size: 0.8rem;
-  color: #f7e4c6;
+  font-size: 0.9rem;
+  line-height: 1.65;
+  color: rgba(245, 242, 235, 0.82);
 }
 
 .la-ins-foot {
-  padding: 12px 16px;
-  border-top: 1px solid rgba(255, 255, 255, 0.1);
+  padding: 14px 18px;
+  border-top: 1px solid rgba(255, 255, 255, 0.09);
   display: flex;
   gap: 8px;
 }
 
 .la-nav-btn {
   flex: 1;
-  border: 1px solid rgba(255, 255, 255, 0.16);
-  background: rgba(255, 255, 255, 0.06);
-  color: #f4f1ea;
+  border: 1px solid rgba(255, 255, 255, 0.14);
+  background: rgba(255, 255, 255, 0.05);
+  color: #f5f2eb;
   font-family: inherit;
   font-size: 0.78rem;
   font-weight: 600;
-  padding: 9px 12px;
+  padding: 10px 12px;
   border-radius: 12px;
   cursor: pointer;
-  transition: background 0.18s;
+  transition: background 0.18s, border-color 0.18s;
 }
 
-.la-nav-btn:hover { background: rgba(255, 255, 255, 0.14); }
+.la-nav-btn:hover { background: rgba(255, 255, 255, 0.12); border-color: rgba(255, 255, 255, 0.3); }
+.la-nav-btn.is-accent {
+  background: rgba(216, 185, 138, 0.18);
+  border-color: rgba(216, 185, 138, 0.55);
+  color: #f6e2c2;
+}
 
-/* Button inside existing Hero Moon Card & Modal */
+/* CTA button inside Hero Moon Card & Modal */
 .moon-atlas-cta[hidden] { display: none !important; }
 
 .moon-atlas-cta {
   margin-top: 14px;
   width: 100%;
-  border: 1px solid rgba(217, 179, 130, 0.55);
-  background: linear-gradient(135deg, rgba(217, 179, 130, 0.22) 0%, rgba(255, 255, 255, 0.08) 100%);
+  border: 1px solid rgba(216, 185, 138, 0.55);
+  background: linear-gradient(135deg, rgba(216, 185, 138, 0.2) 0%, rgba(255, 255, 255, 0.06) 100%);
   color: #fef3dc;
   font-family: 'Space Grotesk', system-ui, sans-serif;
   font-size: 0.76rem;
@@ -650,24 +1186,80 @@
 .moon-atlas-cta:hover {
   transform: translateY(-1px);
   border-color: #fde68a;
-  background: linear-gradient(135deg, rgba(217, 179, 130, 0.34) 0%, rgba(255, 255, 255, 0.14) 100%);
+  background: linear-gradient(135deg, rgba(216, 185, 138, 0.32) 0%, rgba(255, 255, 255, 0.12) 100%);
 }
 
-/* Mobile Responsive Bottom Sheet */
-@media (max-width: 720px) {
-  .la-topbar { padding: 10px 12px; }
-  .la-search { width: 120px; padding: 6px 10px; font-size: 0.72rem; }
-  .la-sub { display: none; }
-  .la-inspector {
-    top: auto;
-    left: 10px;
-    right: 10px;
-    bottom: 10px;
-    width: auto;
-    max-height: 62dvh;
-    transform: translateY(calc(100% + 24px));
+/* Reduced Motion */
+@media (prefers-reduced-motion: reduce) {
+  .la-globe-img { animation: none; }
+  .lunar-atlas, .la-inspector, .la-card, .la-card-thumb img { transition: none !important; }
+}
+
+/* Responsive Breakpoints */
+@media (max-width: 1060px) {
+  .la-cards-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+}
+
+@media (max-width: 860px) {
+  .la-intro {
+    justify-content: flex-start;
+    padding-top: 28px;
+    padding-bottom: 44px;
   }
-  .la-inspector.is-open { transform: translateY(0); }
-  .la-controls { bottom: 12px; left: 12px; }
+  .la-intro-grid {
+    grid-template-columns: 1fr;
+    text-align: center;
+    gap: 28px;
+  }
+  .la-intro-copy { align-items: center; }
+  .la-intro-kicker::before { display: none; }
+  .la-intro-metrics { justify-content: center; }
+  .la-intro-actions { justify-content: center; }
+  .la-nations-strip { justify-content: center; }
+  .la-globe-stage { width: min(260px, 64vw); }
+}
+
+@media (max-width: 680px) {
+  .la-intro-metrics {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 10px;
+    width: 100%;
+  }
+  .la-metric strong { font-size: 1.45rem; }
+  .la-metric span { font-size: 0.6rem; letter-spacing: 0.08em; }
+  .la-topbar {
+    flex-wrap: wrap;
+    padding: 10px 12px;
+    gap: 8px 10px;
+  }
+  .la-title-wrap { order: 1; flex: 1 1 auto; }
+  .la-close { order: 2; }
+  .la-mode-switch {
+    order: 3;
+    width: 100%;
+    justify-content: space-between;
+  }
+  .la-mode-btn {
+    flex: 1;
+    text-align: center;
+    padding: 6px 10px;
+    font-size: 0.72rem;
+  }
+  .la-sub { display: none; }
+  .la-cards-grid { grid-template-columns: 1fr; }
+  .la-search { width: 100%; }
+  .la-filter-right { width: 100%; }
+  .la-inspector {
+    width: 100%;
+    height: min(88dvh, 720px);
+    margin-top: auto;
+    border-left: none;
+    border-top: 1px solid rgba(255, 255, 255, 0.16);
+    border-radius: 22px 22px 0 0;
+    transform: translateY(100%);
+  }
+  .la-detail-backdrop.is-open .la-inspector { transform: translateY(0); }
   .la-coord-pill { display: none; }
+  .la-controls { bottom: 12px; left: 12px; }
 }
